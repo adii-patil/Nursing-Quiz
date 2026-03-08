@@ -1,0 +1,1580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NurseQuiz Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0a1628;
+    --deep: #0d1f3c;
+    --teal: #00b4d8;
+    --teal-light: #90e0ef;
+    --gold: #f4a261;
+    --gold-light: #ffd6a5;
+    --white: #f8fafc;
+    --muted: #8a9bb5;
+    --card: #111f38;
+    --easy: #2ec4b6;
+    --medium: #f4a261;
+    --hard: #e63946;
+    --jumbo: #9b5de5;
+    --border: rgba(0,180,216,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--navy);
+    color: var(--white);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── BACKGROUND ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 10%, rgba(0,180,216,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 80% 80%, rgba(155,93,229,0.07) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── SCREENS ── */
+  .screen { display: none; position: relative; z-index: 1; }
+  .screen.active { display: block; }
+
+  /* ══════════════════════════════
+     HOME SCREEN
+  ══════════════════════════════ */
+  #home {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header {
+    padding: 24px 40px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo-icon {
+    width: 40px; height: 40px;
+    background: linear-gradient(135deg, var(--teal), #0077b6);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+
+  .logo-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+
+  .logo-text span { color: var(--teal); }
+
+  .hero {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 20px 40px;
+    text-align: center;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(0,180,216,0.1);
+    border: 1px solid rgba(0,180,216,0.3);
+    border-radius: 100px;
+    padding: 6px 16px;
+    font-size: 13px;
+    color: var(--teal-light);
+    margin-bottom: 28px;
+    letter-spacing: 0.5px;
+  }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(42px, 7vw, 80px);
+    font-weight: 900;
+    line-height: 1.05;
+    margin-bottom: 20px;
+    letter-spacing: -2px;
+  }
+
+  .hero h1 em {
+    font-style: normal;
+    color: var(--teal);
+  }
+
+  .hero p {
+    font-size: 18px;
+    color: var(--muted);
+    max-width: 500px;
+    line-height: 1.7;
+    margin-bottom: 50px;
+    font-weight: 300;
+  }
+
+  /* stats row */
+  .stats-row {
+    display: flex;
+    gap: 40px;
+    margin-bottom: 60px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .stat {
+    text-align: center;
+  }
+
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 36px;
+    font-weight: 900;
+    color: var(--teal);
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 4px;
+  }
+
+  /* SET GRID */
+  .sets-section {
+    padding: 0 40px 80px;
+    max-width: 1100px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .sets-section h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    margin-bottom: 8px;
+    letter-spacing: -0.5px;
+  }
+
+  .sets-section .subtitle {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 32px;
+  }
+
+  .difficulty-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+  }
+
+  .diff-tab {
+    padding: 8px 20px;
+    border-radius: 100px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .diff-tab:hover { border-color: var(--teal); color: var(--white); }
+  .diff-tab.active { background: var(--teal); border-color: var(--teal); color: var(--navy); font-weight: 600; }
+  .diff-tab.easy.active { background: var(--easy); border-color: var(--easy); }
+  .diff-tab.medium.active { background: var(--medium); border-color: var(--medium); }
+  .diff-tab.hard.active { background: var(--hard); border-color: var(--hard); }
+  .diff-tab.jumbo.active { background: var(--jumbo); border-color: var(--jumbo); }
+
+  .sets-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+  }
+
+  .set-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    cursor: pointer;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .set-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+
+  .set-card.easy::before { background: var(--easy); }
+  .set-card.medium::before { background: var(--medium); }
+  .set-card.hard::before { background: var(--hard); }
+  .set-card.jumbo::before { background: var(--jumbo); }
+
+  .set-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(0,180,216,0.3);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+  }
+
+  .set-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .set-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 42px;
+    font-weight: 900;
+    line-height: 1;
+    color: rgba(255,255,255,0.08);
+  }
+
+  .diff-badge {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 4px 10px;
+    border-radius: 100px;
+  }
+
+  .diff-badge.easy { background: rgba(46,196,182,0.15); color: var(--easy); }
+  .diff-badge.medium { background: rgba(244,162,97,0.15); color: var(--medium); }
+  .diff-badge.hard { background: rgba(230,57,70,0.15); color: var(--hard); }
+  .diff-badge.jumbo { background: rgba(155,93,229,0.15); color: var(--jumbo); }
+
+  .set-title {
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    line-height: 1.3;
+  }
+
+  .set-meta {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 20px;
+  }
+
+  .set-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .set-topics {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+
+  .topic-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--muted);
+  }
+
+  .start-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--white);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .start-btn:hover { background: var(--teal); border-color: var(--teal); color: var(--navy); }
+
+  .progress-bar-mini {
+    height: 3px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 4px;
+    margin-top: 16px;
+    overflow: hidden;
+  }
+
+  .progress-fill-mini {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.4s;
+  }
+
+  .easy .progress-fill-mini { background: var(--easy); }
+  .medium .progress-fill-mini { background: var(--medium); }
+  .hard .progress-fill-mini { background: var(--hard); }
+  .jumbo .progress-fill-mini { background: var(--jumbo); }
+
+  /* ══════════════════════════════
+     QUIZ SCREEN
+  ══════════════════════════════ */
+  #quiz {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .quiz-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 40px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .quiz-meta-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .back-btn {
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 18px;
+    transition: all 0.2s;
+  }
+
+  .back-btn:hover { border-color: var(--teal); color: var(--teal); }
+
+  .quiz-set-label {
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .quiz-set-label strong { color: var(--white); }
+
+  .timer-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 18px;
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    transition: all 0.3s;
+  }
+
+  .timer-box.warning { border-color: var(--gold); color: var(--gold); }
+  .timer-box.danger { border-color: var(--hard); color: var(--hard); animation: pulse-timer 0.5s infinite alternate; }
+
+  @keyframes pulse-timer {
+    from { box-shadow: 0 0 0 0 rgba(230,57,70,0); }
+    to { box-shadow: 0 0 0 6px rgba(230,57,70,0.2); }
+  }
+
+  .score-live {
+    font-size: 14px;
+    color: var(--muted);
+    text-align: right;
+  }
+
+  .score-live strong { color: var(--teal); font-size: 18px; }
+
+  /* progress */
+  .quiz-progress {
+    padding: 16px 40px;
+    background: var(--deep);
+  }
+
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .progress-track {
+    height: 5px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 4px;
+    background: linear-gradient(90deg, var(--teal), #0077b6);
+    transition: width 0.4s;
+  }
+
+  /* question */
+  .quiz-body {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 40px 20px;
+  }
+
+  .question-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 40px;
+    max-width: 760px;
+    width: 100%;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.4);
+  }
+
+  .question-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .q-number {
+    background: rgba(0,180,216,0.12);
+    border: 1px solid rgba(0,180,216,0.25);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--teal);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .q-topic-tag {
+    font-size: 12px;
+    color: var(--muted);
+    background: rgba(255,255,255,0.04);
+    border-radius: 6px;
+    padding: 4px 10px;
+  }
+
+  .question-text {
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1.6;
+    margin-bottom: 32px;
+    color: var(--white);
+  }
+
+  .options-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .option-btn {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: rgba(255,255,255,0.03);
+    border: 1.5px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 16px 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    color: var(--white);
+    width: 100%;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--teal);
+    background: rgba(0,180,216,0.07);
+    transform: translateX(4px);
+  }
+
+  .option-btn:disabled { cursor: default; }
+
+  .option-btn.correct {
+    border-color: var(--easy);
+    background: rgba(46,196,182,0.1);
+    transform: translateX(4px);
+  }
+
+  .option-btn.wrong {
+    border-color: var(--hard);
+    background: rgba(230,57,70,0.1);
+  }
+
+  .option-letter {
+    min-width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    border: 1.5px solid rgba(255,255,255,0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    transition: all 0.2s;
+  }
+
+  .option-btn.correct .option-letter { border-color: var(--easy); color: var(--easy); background: rgba(46,196,182,0.15); }
+  .option-btn.wrong .option-letter { border-color: var(--hard); color: var(--hard); background: rgba(230,57,70,0.15); }
+  .option-btn:hover:not(:disabled) .option-letter { border-color: var(--teal); color: var(--teal); }
+
+  .nav-row {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+  }
+
+  .nav-btn {
+    padding: 12px 28px;
+    border-radius: 10px;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .nav-btn.skip {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+
+  .nav-btn.skip:hover { border-color: var(--muted); color: var(--white); }
+
+  .nav-btn.next {
+    background: var(--teal);
+    color: var(--navy);
+  }
+
+  .nav-btn.next:hover { background: var(--teal-light); transform: translateY(-1px); }
+  .nav-btn.next:disabled { opacity: 0.4; cursor: default; transform: none; }
+
+  /* ══════════════════════════════
+     RESULTS SCREEN
+  ══════════════════════════════ */
+  #results {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+  }
+
+  .results-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 60px 50px;
+    max-width: 700px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 40px 100px rgba(0,0,0,0.5);
+  }
+
+  .results-emoji { font-size: 64px; margin-bottom: 20px; display: block; }
+
+  .results-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 40px;
+    font-weight: 900;
+    letter-spacing: -1px;
+    margin-bottom: 8px;
+  }
+
+  .results-subtitle { color: var(--muted); font-size: 16px; margin-bottom: 40px; }
+
+  .score-circle {
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    margin: 0 auto 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: 4px solid;
+    position: relative;
+  }
+
+  .score-circle.excellent { border-color: var(--easy); box-shadow: 0 0 40px rgba(46,196,182,0.3); }
+  .score-circle.good { border-color: var(--medium); box-shadow: 0 0 40px rgba(244,162,97,0.3); }
+  .score-circle.needs-work { border-color: var(--hard); box-shadow: 0 0 40px rgba(230,57,70,0.3); }
+
+  .score-pct {
+    font-family: 'Playfair Display', serif;
+    font-size: 48px;
+    font-weight: 900;
+    line-height: 1;
+  }
+
+  .score-pct-label { font-size: 13px; color: var(--muted); }
+
+  .results-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+
+  .res-stat {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 12px;
+  }
+
+  .res-stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 30px;
+    font-weight: 900;
+  }
+
+  .res-stat-num.green { color: var(--easy); }
+  .res-stat-num.red { color: var(--hard); }
+  .res-stat-num.yellow { color: var(--medium); }
+
+  .res-stat-label { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  .results-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .res-btn {
+    padding: 14px 28px;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+  }
+
+  .res-btn.primary { background: var(--teal); color: var(--navy); }
+  .res-btn.primary:hover { background: var(--teal-light); transform: translateY(-2px); }
+  .res-btn.secondary { background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: var(--white); }
+  .res-btn.secondary:hover { background: rgba(255,255,255,0.1); }
+
+  /* hidden filter */
+  .set-card.hidden { display: none; }
+
+  /* responsive */
+  @media (max-width: 600px) {
+    header { padding: 16px 20px; }
+    .sets-section { padding: 0 20px 60px; }
+    .quiz-topbar { padding: 16px 20px; }
+    .quiz-progress { padding: 12px 20px; }
+    .question-card { padding: 24px 20px; }
+    .question-text { font-size: 17px; }
+    .results-card { padding: 40px 24px; }
+    .results-stats { grid-template-columns: repeat(3,1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ HOME ═══════════════ -->
+<div id="home" class="screen active">
+  <header>
+    <div class="logo-icon">🩺</div>
+    <div class="logo-text">Nurse<span>Quiz</span> Pro</div>
+  </header>
+
+  <div class="hero">
+    <div class="hero-badge">🎓 Built for Nursing Students</div>
+    <h1>Master Every<br><em>Clinical Concept</em></h1>
+    <p>500 exam-quality questions across 10 curated sets. Timed, tracked, and tailored to your nursing curriculum.</p>
+
+    <div class="stats-row">
+      <div class="stat"><div class="stat-num">500</div><div class="stat-label">Questions</div></div>
+      <div class="stat"><div class="stat-num">10</div><div class="stat-label">Quiz Sets</div></div>
+      <div class="stat"><div class="stat-num">8</div><div class="stat-label">Topics</div></div>
+      <div class="stat"><div class="stat-num">3</div><div class="stat-label">Difficulty Levels</div></div>
+    </div>
+  </div>
+
+  <div class="sets-section">
+    <h2>Choose Your Set</h2>
+    <p class="subtitle">50 questions per set · Timed · Progress tracked per session</p>
+
+    <div class="difficulty-tabs">
+      <button class="diff-tab active" onclick="filterSets('all')">All Sets</button>
+      <button class="diff-tab easy" onclick="filterSets('easy')">Easy</button>
+      <button class="diff-tab medium" onclick="filterSets('medium')">Medium</button>
+      <button class="diff-tab hard" onclick="filterSets('hard')">Hard</button>
+      <button class="diff-tab jumbo" onclick="filterSets('jumbo')">Jumbo Hard</button>
+    </div>
+
+    <div class="sets-grid" id="setsGrid"></div>
+  </div>
+</div>
+
+<!-- ═══════════════ QUIZ ═══════════════ -->
+<div id="quiz" class="screen">
+  <div class="quiz-topbar">
+    <div class="quiz-meta-left">
+      <button class="back-btn" onclick="goHome()">←</button>
+      <div class="quiz-set-label" id="quizSetLabel">Set 1 · <strong>Easy</strong></div>
+    </div>
+    <div class="timer-box" id="timerBox">⏱ <span id="timerDisplay">60:00</span></div>
+    <div class="score-live">
+      Score<br><strong id="scoreLive">0</strong>
+    </div>
+  </div>
+
+  <div class="quiz-progress">
+    <div class="progress-info">
+      <span id="progressLabel">Question 1 of 50</span>
+      <span id="progressPct">0%</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill" style="width:2%"></div>
+    </div>
+  </div>
+
+  <div class="quiz-body">
+    <div class="question-card">
+      <div class="question-header">
+        <div class="q-number" id="qNumber">Q 1</div>
+        <div class="q-topic-tag" id="qTopic">Fundamentals</div>
+      </div>
+      <div class="question-text" id="questionText">Loading question…</div>
+      <div class="options-grid" id="optionsGrid"></div>
+      <div class="nav-row">
+        <button class="nav-btn skip" onclick="skipQuestion()">Skip</button>
+        <button class="nav-btn next" id="nextBtn" onclick="nextQuestion()" disabled>Next →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ RESULTS ═══════════════ -->
+<div id="results" class="screen">
+  <div class="results-card">
+    <span class="results-emoji" id="resultsEmoji">🎉</span>
+    <div class="results-title" id="resultsTitle">Well Done!</div>
+    <div class="results-subtitle" id="resultsSubtitle">You've completed the quiz.</div>
+
+    <div class="score-circle" id="scoreCircle">
+      <div class="score-pct" id="scorePct">0%</div>
+      <div class="score-pct-label">Score</div>
+    </div>
+
+    <div class="results-stats">
+      <div class="res-stat">
+        <div class="res-stat-num green" id="resCorrect">0</div>
+        <div class="res-stat-label">Correct</div>
+      </div>
+      <div class="res-stat">
+        <div class="res-stat-num red" id="resWrong">0</div>
+        <div class="res-stat-label">Wrong</div>
+      </div>
+      <div class="res-stat">
+        <div class="res-stat-num yellow" id="resSkipped">0</div>
+        <div class="res-stat-label">Skipped</div>
+      </div>
+    </div>
+
+    <div class="results-actions">
+      <button class="res-btn primary" onclick="retrySet()">🔁 Retry This Set</button>
+      <button class="res-btn secondary" onclick="goHome()">🏠 Back to Sets</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+//  QUESTION BANK  (50 questions × 10 sets)
+// ═══════════════════════════════════════════
+
+const TOPICS = ['Fundamentals','OB/Maternity','Pediatrics','Anatomy & Physiology','Pharmacology','Critical Care','Mental Health','Med-Surg'];
+
+function q(topic, text, opts, ans) {
+  return { topic, text, options: opts, answer: ans };
+}
+
+// ─── EASY SET 1 ───
+const easy1 = [
+  q('Fundamentals','What is the normal adult respiratory rate at rest?',['A. 8-10 breaths/min','B. 12-20 breaths/min','C. 22-28 breaths/min','D. 30-36 breaths/min'],'B'),
+  q('Fundamentals','Which position is best for a patient in respiratory distress?',['A. Supine','B. Prone','C. High Fowler\'s (90°)','D. Trendelenburg'],'C'),
+  q('Anatomy & Physiology','The mitral valve is located between which chambers?',['A. Right atrium & right ventricle','B. Left atrium & left ventricle','C. Left ventricle & aorta','D. Right ventricle & pulmonary artery'],'B'),
+  q('Pharmacology','Which route of medication administration has the fastest onset?',['A. Oral','B. Subcutaneous','C. Intramuscular','D. Intravenous'],'D'),
+  q('Fundamentals','Normal adult blood pressure is approximately:',['A. 100/60 mmHg','B. 120/80 mmHg','C. 140/90 mmHg','D. 160/100 mmHg'],'B'),
+  q('OB/Maternity','Normal fetal heart rate range is:',['A. 80-100 bpm','B. 110-160 bpm','C. 160-200 bpm','D. 60-90 bpm'],'B'),
+  q('Pediatrics','The anterior fontanelle normally closes at:',['A. 2-4 months','B. 6-8 months','C. 12-18 months','D. 24-36 months'],'C'),
+  q('Mental Health','Which therapeutic technique involves restating the patient\'s words?',['A. Clarification','B. Reflection','C. Summarizing','D. Confrontation'],'B'),
+  q('Fundamentals','Priority nursing action when a patient falls:',['A. Complete incident report','B. Call the physician','C. Assess the patient for injuries','D. Notify the family'],'C'),
+  q('Anatomy & Physiology','The primary function of red blood cells is:',['A. Immune defense','B. Blood clotting','C. Oxygen transport','D. Hormone secretion'],'C'),
+  q('Pharmacology','What does NPO mean?',['A. Nothing per os (nothing by mouth)','B. Normal pain observation','C. Neuro-psycho observation','D. Non-prescription order'],'A'),
+  q('Med-Surg','A patient with a blood glucose of 600 mg/dL most likely has:',['A. Hypoglycemia','B. Type 1 DM in control','C. Hyperglycemia','D. Normal glucose levels'],'C'),
+  q('Fundamentals','Hand hygiene should be performed:',['A. Only before invasive procedures','B. Before and after every patient contact','C. Only when hands are visibly soiled','D. Once per shift'],'B'),
+  q('Critical Care','Normal SpO2 range for a healthy adult is:',['A. 75-85%','B. 85-90%','C. 95-100%','D. 60-75%'],'C'),
+  q('OB/Maternity','During which trimester does organogenesis primarily occur?',['A. First','B. Second','C. Third','D. All equally'],'A'),
+  q('Pediatrics','The MMR vaccine is typically given at:',['A. Birth','B. 2 months','C. 12-15 months','D. 5 years'],'C'),
+  q('Anatomy & Physiology','Which organ produces insulin?',['A. Liver','B. Kidney','C. Pancreas','D. Adrenal gland'],'C'),
+  q('Mental Health','Maslow\'s most basic need is:',['A. Safety','B. Love/Belonging','C. Physiological needs','D. Self-actualization'],'C'),
+  q('Pharmacology','Aspirin belongs to which drug class?',['A. Opioid analgesic','B. NSAID','C. Corticosteroid','D. Antibiotic'],'B'),
+  q('Fundamentals','Normal adult heart rate is:',['A. 40-60 bpm','B. 60-100 bpm','C. 100-120 bpm','D. 120-160 bpm'],'B'),
+  q('Fundamentals','The apical pulse is auscultated at:',['A. Second intercostal space, right sternal border','B. Fifth intercostal space, midclavicular line','C. Fourth intercostal space, left sternal border','D. Third intercostal space, midaxillary line'],'B'),
+  q('Anatomy & Physiology','Which blood type is the universal donor?',['A. Type A','B. Type B','C. Type AB','D. Type O negative'],'D'),
+  q('Pharmacology','Digoxin toxicity is worsened by low levels of:',['A. Sodium','B. Calcium','C. Potassium','D. Magnesium'],'C'),
+  q('Med-Surg','A patient with deep vein thrombosis should avoid:',['A. Ambulation','B. Compression stockings','C. Leg massage','D. Hydration'],'C'),
+  q('Critical Care','What does GCS stand for?',['A. General Cardiac Score','B. Glasgow Coma Scale','C. Global Clinical Status','D. General Care Summary'],'B'),
+  q('OB/Maternity','Colostrum is produced in which stage?',['A. First trimester','B. Third trimester and early postpartum','C. Second trimester','D. Postpartum day 5+'],'B'),
+  q('Pediatrics','Which vital sign differs most between infants and adults?',['A. Blood pressure higher in infants','B. Respiratory rate faster in infants','C. Temperature lower in infants','D. Pulse rate slower in infants'],'B'),
+  q('Mental Health','A nurse avoids sharing personal opinions with patients. This demonstrates:',['A. Confrontation','B. Active listening','C. Non-judgmental attitude','D. Empathy'],'C'),
+  q('Fundamentals','The 5 rights of medication administration include all EXCEPT:',['A. Right patient','B. Right dose','C. Right nurse','D. Right route'],'C'),
+  q('Anatomy & Physiology','The renal cortex is part of which organ?',['A. Liver','B. Pancreas','C. Kidney','D. Spleen'],'C'),
+  q('Pharmacology','Metformin is used to treat:',['A. Hypertension','B. Type 2 diabetes','C. Asthma','D. Depression'],'B'),
+  q('Med-Surg','Crackles on lung auscultation suggest:',['A. Bronchospasm','B. Fluid in the alveoli','C. Pleural rub','D. Normal breath sounds'],'B'),
+  q('Fundamentals','When should a nurse change gloves during patient care?',['A. Only when visibly soiled','B. Between tasks and procedures on same patient if moving from contaminated to clean site','C. Once per patient visit','D. Never during same patient contact'],'B'),
+  q('Critical Care','A Glasgow Coma Scale score of 15 means:',['A. Deep coma','B. Moderate impairment','C. Fully alert and oriented','D. No response'],'C'),
+  q('OB/Maternity','The hormone that confirms pregnancy in a urine test is:',['A. Estrogen','B. Progesterone','C. hCG','D. LH'],'C'),
+  q('Pediatrics','At what age do most children achieve bladder control?',['A. 1 year','B. 2-3 years','C. 5-6 years','D. 7-8 years'],'B'),
+  q('Anatomy & Physiology','Hemoglobin is found in:',['A. Platelets','B. Plasma','C. Red blood cells','D. White blood cells'],'C'),
+  q('Pharmacology','What is the antidote for acetaminophen overdose?',['A. Naloxone','B. N-acetylcysteine','C. Flumazenil','D. Atropine'],'B'),
+  q('Mental Health','A patient states they want to harm themselves. Priority nursing action:',['A. Call family','B. Document the statement','C. Ensure patient safety and report immediately','D. Reassure the patient it will pass'],'C'),
+  q('Fundamentals','Normal body temperature (oral) is:',['A. 35.0°C / 95°F','B. 37.0°C / 98.6°F','C. 38.5°C / 101.3°F','D. 36.0°C / 96.8°F'],'B'),
+  q('Med-Surg','Urinary output below which value per hour indicates oliguria?',['A. 60 mL/hr','B. 30 mL/hr','C. 10 mL/hr','D. 50 mL/hr'],'B'),
+  q('Critical Care','Which position prevents aspiration during tube feeding?',['A. Supine','B. Trendelenburg','C. Head of bed elevated 30-45°','D. Left lateral'],'C'),
+  q('Pharmacology','Beta-blockers are primarily used for:',['A. Diabetes','B. Hypertension and heart conditions','C. Hypothyroidism','D. Asthma'],'B'),
+  q('OB/Maternity','Apgar score is assessed at:',['A. Delivery and 1 hour after','B. 1 minute and 5 minutes after birth','C. 10 minutes and 30 minutes after birth','D. Only at birth'],'B'),
+  q('Anatomy & Physiology','Which lobe of the brain controls voluntary movement?',['A. Occipital','B. Parietal','C. Frontal','D. Temporal'],'C'),
+  q('Pediatrics','Normal heart rate for a newborn is:',['A. 60-80 bpm','B. 80-100 bpm','C. 120-160 bpm','D. 100-120 bpm'],'C'),
+  q('Fundamentals','When collecting a clean-catch urine specimen, the patient should:',['A. Collect first morning void into any container','B. Clean the meatus and collect midstream urine','C. Catheterize themselves','D. Collect during urination without cleaning'],'B'),
+  q('Mental Health','Therapeutic communication includes:',['A. Giving advice','B. Using open-ended questions','C. Offering false reassurance','D. Changing the subject'],'B'),
+  q('Med-Surg','Which electrolyte imbalance causes muscle weakness and cardiac arrhythmias?',['A. Hypernatremia','B. Hypokalemia','C. Hypercalcemia','D. Hypermagnesemia'],'B'),
+  q('Pharmacology','Warfarin therapy is monitored using:',['A. CBC','B. PTT','C. INR/PT','D. BMP'],'C'),
+  q('Fundamentals','The purpose of informed consent is to:',['A. Protect the nurse legally','B. Ensure the patient understands and agrees to the procedure','C. Speed up hospital admissions','D. Document billing information'],'B'),
+];
+
+// ─── EASY SET 2 ───
+const easy2 = [
+  q('Anatomy & Physiology','The largest organ of the body is:',['A. Liver','B. Lung','C. Skin','D. Brain'],'C'),
+  q('Fundamentals','Which is a sign of infection at a wound site?',['A. Pink granulation tissue','B. Redness, warmth, and purulent drainage','C. Dried serosanguineous crust','D. Pale surrounding skin'],'B'),
+  q('Pharmacology','Penicillin is classified as:',['A. Antifungal','B. Antibiotic','C. Antiviral','D. Anti-inflammatory'],'B'),
+  q('Pediatrics','Which disease is prevented by the varicella vaccine?',['A. Measles','B. Chickenpox','C. Mumps','D. Rubella'],'B'),
+  q('OB/Maternity','Gestational diabetes is diagnosed during which trimester?',['A. First','B. Second (typically 24-28 weeks)','C. Third','D. Postpartum'],'B'),
+  q('Critical Care','A patient with a BP of 80/50 mmHg, HR 120 bpm, is likely in:',['A. Hypertensive crisis','B. Hypovolemic shock','C. Bradycardia','D. Normal state'],'B'),
+  q('Mental Health','The term "therapeutic use of self" refers to:',['A. Using medications therapeutically','B. The nurse using their personality to interact therapeutically','C. Self-care for the nurse','D. Using personal technology at work'],'B'),
+  q('Med-Surg','Urine that is dark amber in color most likely indicates:',['A. Overhydration','B. Urinary tract infection only','C. Dehydration','D. Normal hydration'],'C'),
+  q('Anatomy & Physiology','The sinoatrial (SA) node is located in the:',['A. Left ventricle','B. Right atrium','C. Interventricular septum','D. Left atrium'],'B'),
+  q('Fundamentals','Proper disposal of sharps includes:',['A. Recapping and disposing in regular trash','B. Immediately placing in puncture-resistant sharps container','C. Bending the needle before disposal','D. Asking a colleague to dispose of it'],'B'),
+  q('Pharmacology','Which drug is used to reverse opioid overdose?',['A. Flumazenil','B. Naloxone','C. Atropine','D. Epinephrine'],'B'),
+  q('OB/Maternity','Lochia rubra is expected during:',['A. Days 10-14 postpartum','B. First 3 days postpartum','C. Week 3-4 postpartum','D. Day 4-9 postpartum'],'B'),
+  q('Pediatrics','Scoliosis screening is typically done during:',['A. Infancy','B. Toddlerhood','C. Adolescence','D. Early childhood'],'C'),
+  q('Critical Care','What does PEEP stand for in mechanical ventilation?',['A. Positive End-Expiratory Pressure','B. Patient End Expiratory Protocol','C. Pulmonary Expiratory Exchange Pressure','D. Positive External Elastic Pressure'],'A'),
+  q('Mental Health','Which stage of grief involves bargaining?',['A. Denial','B. Anger','C. Bargaining','D. Depression'],'C'),
+  q('Anatomy & Physiology','Bile is produced by the:',['A. Gallbladder','B. Pancreas','C. Liver','D. Small intestine'],'C'),
+  q('Fundamentals','A patient\'s right to refuse treatment is based on:',['A. Hospital policy','B. Physician orders','C. Patient autonomy','D. Nurse\'s judgment'],'C'),
+  q('Pharmacology','Loop diuretics act on which part of the nephron?',['A. Proximal convoluted tubule','B. Glomerulus','C. Loop of Henle','D. Collecting duct'],'C'),
+  q('Med-Surg','Troponin levels are elevated in:',['A. Stroke','B. Myocardial infarction','C. Appendicitis','D. Pneumonia'],'B'),
+  q('OB/Maternity','Which fetal presentation is most common at term?',['A. Breech','B. Transverse','C. Vertex (cephalic)','D. Shoulder'],'C'),
+  q('Pediatrics','A 4-year-old should be able to:',['A. Read simple words','B. Ride a bicycle without training wheels','C. Hop on one foot and use scissors','D. Tie shoelaces independently'],'C'),
+  q('Critical Care','CVP measures pressure in the:',['A. Left ventricle','B. Pulmonary capillary','C. Right atrium','D. Aorta'],'C'),
+  q('Mental Health','Benzodiazepines are used to treat:',['A. Schizophrenia','B. Anxiety and seizures','C. Depression','D. Bipolar disorder'],'B'),
+  q('Anatomy & Physiology','The cerebellum primarily controls:',['A. Speech and language','B. Balance and coordination','C. Vision','D. Emotions'],'B'),
+  q('Fundamentals','SBAR stands for:',['A. Safety, Background, Assessment, Recommendation','B. Situation, Background, Assessment, Recommendation','C. Situation, Baseline, Advice, Review','D. Safety, Baseline, Assessment, Response'],'B'),
+  q('Pharmacology','Insulin lispro is which type of insulin?',['A. Intermediate-acting','B. Long-acting','C. Rapid-acting','D. Short-acting'],'C'),
+  q('Med-Surg','Appendicitis pain classically migrates to:',['A. Left lower quadrant','B. Epigastric region','C. Right lower quadrant (McBurney\'s point)','D. Right upper quadrant'],'C'),
+  q('OB/Maternity','Which vitamin supplement is critical in early pregnancy to prevent neural tube defects?',['A. Vitamin D','B. Vitamin B12','C. Folic acid','D. Iron'],'C'),
+  q('Pediatrics','Intussusception in infants typically presents with:',['A. Painless rectal bleeding','B. Currant jelly stools and severe cramping','C. Bilious vomiting only','D. Diarrhea and fever'],'B'),
+  q('Critical Care','Decorticate posturing indicates injury to:',['A. Brainstem','B. Cerebral cortex (corticospinal tract)','C. Cerebellum','D. Peripheral nerves'],'B'),
+  q('Mental Health','A patient who refuses all food for 3 days may be diagnosed with:',['A. Bulimia nervosa','B. Anorexia nervosa','C. Binge eating disorder','D. Pica'],'B'),
+  q('Anatomy & Physiology','The normal pH of blood is:',['A. 7.25-7.35','B. 7.35-7.45','C. 7.45-7.55','D. 7.10-7.25'],'B'),
+  q('Fundamentals','Nasogastric tube placement is verified by:',['A. Asking patient to swallow','B. X-ray and pH testing of aspirate','C. Listening for air sounds over stomach only','D. Visual inspection of tube length'],'B'),
+  q('Pharmacology','ACE inhibitors end in which suffix?',['A. -olol','B. -pril','C. -sartan','D. -statin'],'B'),
+  q('Med-Surg','A patient with chronic kidney disease should restrict:',['A. Vitamin C','B. Calcium','C. Potassium and phosphorus','D. Iron'],'C'),
+  q('OB/Maternity','The placenta is delivered in which stage of labor?',['A. First stage','B. Second stage','C. Third stage','D. Fourth stage'],'C'),
+  q('Pediatrics','Febrile seizures in children are most common between:',['A. Birth to 6 months','B. 6 months to 5 years','C. 5-10 years','D. Adolescence'],'B'),
+  q('Critical Care','Which arrhythmia requires immediate defibrillation?',['A. Sinus tachycardia','B. Atrial fibrillation','C. Ventricular fibrillation','D. First-degree AV block'],'C'),
+  q('Mental Health','Which medication is used for alcohol withdrawal?',['A. Haloperidol','B. Chlordiazepoxide (Librium)','C. Lithium','D. Sertraline'],'B'),
+  q('Anatomy & Physiology','Glucagon is produced by which cells of the pancreas?',['A. Beta cells','B. Delta cells','C. Alpha cells','D. Acinar cells'],'C'),
+  q('Fundamentals','Droplet precautions are used for:',['A. TB','B. Influenza and meningitis','C. C. diff','D. MRSA on skin'],'B'),
+  q('Pharmacology','Statins are used to lower:',['A. Blood pressure','B. Blood glucose','C. Cholesterol','D. Uric acid'],'C'),
+  q('Med-Surg','Classic signs of hyperthyroidism include:',['A. Weight gain and cold intolerance','B. Bradycardia and constipation','C. Weight loss and heat intolerance','D. Dry skin and fatigue'],'C'),
+  q('OB/Maternity','Which assessment uses the acronym GTPAL?',['A. Pain assessment','B. Obstetric history','C. Fetal movement','D. Labor progress'],'B'),
+  q('Pediatrics','Physiologic jaundice in newborns typically appears on day:',['A. 1','B. 2-3','C. 5-7','D. 10'],'B'),
+  q('Critical Care','What is the priority when a patient develops sudden onset stridor?',['A. Administer oxygen','B. Call the physician','C. Ensure airway patency','D. Obtain vital signs'],'C'),
+  q('Mental Health','Tardive dyskinesia is a side effect of long-term use of:',['A. Antidepressants','B. Antipsychotics','C. Anxiolytics','D. Mood stabilizers'],'B'),
+  q('Anatomy & Physiology','Which cranial nerve controls facial expression?',['A. CN V (Trigeminal)','B. CN VII (Facial)','C. CN IX (Glossopharyngeal)','D. CN III (Oculomotor)'],'B'),
+  q('Fundamentals','The term "afebrile" means:',['A. High fever','B. No fever','C. Low-grade fever','D. Intermittent fever'],'B'),
+  q('Pharmacology','Which electrolyte is monitored when administering digoxin?',['A. Sodium','B. Calcium','C. Potassium','D. Chloride'],'C'),
+  q('Med-Surg','A patient with COPD should be given oxygen at:',['A. 10-15 L/min','B. 8-10 L/min','C. 1-2 L/min via nasal cannula','D. 100% FiO2 via mask'],'C'),
+];
+
+// ─── EASY SET 3 ───
+const easy3 = [
+  q('Anatomy & Physiology','Which chamber pumps blood to the systemic circulation?',['A. Right ventricle','B. Left atrium','C. Left ventricle','D. Right atrium'],'C'),
+  q('Fundamentals','The most common site for intramuscular injections in adults is:',['A. Deltoid','B. Vastus lateralis','C. Ventrogluteal','D. Rectus femoris'],'C'),
+  q('Pharmacology','Heparin works by:',['A. Dissolving existing clots','B. Inhibiting thrombin and clotting factors','C. Increasing platelet production','D. Blocking vitamin K'],'B'),
+  q('OB/Maternity','Oxytocin is used in labor to:',['A. Stop contractions','B. Stimulate uterine contractions','C. Ripen the cervix only','D. Reduce fetal heart rate'],'B'),
+  q('Pediatrics','Croup in children characteristically presents with:',['A. Inspiratory stridor and barking cough','B. Expiratory wheeze only','C. Silent chest','D. Productive cough with purulent sputum'],'A'),
+  q('Critical Care','Kussmaul respirations are associated with:',['A. Respiratory alkalosis','B. Metabolic acidosis (diabetic ketoacidosis)','C. Respiratory acidosis','D. Metabolic alkalosis'],'B'),
+  q('Mental Health','A nurse who listens without interrupting demonstrates:',['A. Empathy only','B. Active listening','C. Sympathy','D. Confrontation'],'B'),
+  q('Med-Surg','S1 and S2 heart sounds are best heard at:',['A. The lung bases','B. Cardiac auscultation points','C. The axilla','D. The carotid arteries'],'B'),
+  q('Anatomy & Physiology','Surfactant in the lungs is produced by:',['A. Type I pneumocytes','B. Type II pneumocytes','C. Macrophages','D. Goblet cells'],'B'),
+  q('Pharmacology','The therapeutic range for lithium is:',['A. 0.1-0.5 mEq/L','B. 0.6-1.2 mEq/L','C. 2.0-3.0 mEq/L','D. 1.5-2.5 mEq/L'],'B'),
+  q('OB/Maternity','Which vitamin K injection is given at birth to prevent hemorrhagic disease?',['A. Vitamin D','B. Vitamin B12','C. Vitamin K1 (phytonadione)','D. Vitamin C'],'C'),
+  q('Pediatrics','At birth, which primitive reflex allows the infant to turn their head toward a touch on the cheek?',['A. Moro reflex','B. Babinski reflex','C. Rooting reflex','D. Palmar grasp'],'C'),
+  q('Critical Care','The purpose of a pulmonary artery catheter (Swan-Ganz) is to:',['A. Measure ICP','B. Monitor pulmonary and cardiac pressures','C. Drain pleural fluid','D. Deliver medications only'],'B'),
+  q('Mental Health','Neologisms (made-up words) are most commonly associated with:',['A. Anxiety disorder','B. Schizophrenia','C. Depression','D. Obsessive-compulsive disorder'],'B'),
+  q('Fundamentals','When documenting, "per patient report" means:',['A. Nurse observed directly','B. Information provided by the patient','C. Physician documented it','D. Family stated it'],'B'),
+  q('Anatomy & Physiology','Which hormone stimulates the release of cortisol?',['A. ADH','B. TSH','C. ACTH','D. LH'],'C'),
+  q('Pharmacology','Sublingual nitroglycerin is given for:',['A. Hypertensive crisis','B. Acute angina pectoris','C. Pulmonary embolism','D. Atrial fibrillation'],'B'),
+  q('Med-Surg','A patient with cholecystitis will most likely report pain in the:',['A. Left lower quadrant','B. Right upper quadrant','C. Periumbilical area','D. Right lower quadrant'],'B'),
+  q('OB/Maternity','Which test screens for Down syndrome during pregnancy?',['A. Non-stress test','B. Quad marker screen / cell-free fetal DNA','C. Biophysical profile','D. Leopold maneuvers'],'B'),
+  q('Pediatrics','Iron-deficiency anemia in toddlers is often caused by:',['A. Excessive fruit juice','B. Excessive cow\'s milk intake (>24 oz/day)','C. Low protein diet','D. Vitamin C deficiency'],'B'),
+  q('Critical Care','Increased intracranial pressure (ICP) presents with Cushing\'s triad:',['A. Hypertension, bradycardia, irregular respirations','B. Hypotension, tachycardia, shallow breathing','C. Hypertension, tachycardia, fever','D. Hypotension, bradycardia, deep breathing'],'A'),
+  q('Mental Health','The nurse prioritizes patient safety when a patient has:',['A. Mild anxiety','B. Schizophrenia with auditory hallucinations only','C. Active suicidal ideation with a plan','D. Depressed mood without SI'],'C'),
+  q('Anatomy & Physiology','The primary site of drug absorption in the GI tract is:',['A. Stomach','B. Esophagus','C. Small intestine','D. Colon'],'C'),
+  q('Pharmacology','Corticosteroids may cause which side effect with long-term use?',['A. Hypoglycemia','B. Weight loss','C. Hyperglycemia and immunosuppression','D. Hypokalemia only'],'C'),
+  q('Fundamentals','When performing sterile technique, you should:',['A. Reach across the sterile field','B. Keep sterile items above waist level and in your field of vision','C. Touch sterile gloves to the outer wrapper','D. Talk over the sterile field'],'B'),
+  q('Med-Surg','Chvostek\'s sign is a clinical finding associated with:',['A. Hyperkalemia','B. Hypocalcemia','C. Hypernatremia','D. Hyponatremia'],'B'),
+  q('OB/Maternity','Which medication is used for magnesium toxicity?',['A. Calcium chloride / calcium gluconate','B. Sodium bicarbonate','C. Potassium chloride','D. Protamine sulfate'],'A'),
+  q('Pediatrics','An infant demonstrates stranger anxiety starting around:',['A. 1-2 months','B. 4-6 months','C. 6-8 months','D. 12 months'],'C'),
+  q('Critical Care','Which lab value indicates acute kidney injury?',['A. Decreased creatinine','B. Elevated BUN and creatinine','C. Elevated hemoglobin','D. Decreased potassium'],'B'),
+  q('Mental Health','A patient with anorexia nervosa typically has:',['A. Accurate body image','B. Distorted body image seeing self as overweight','C. No concern about weight','D. Binge-purge cycles only'],'B'),
+  q('Anatomy & Physiology','Which muscle is the primary muscle of inspiration?',['A. External intercostals','B. Diaphragm','C. Internal intercostals','D. Sternocleidomastoid'],'B'),
+  q('Pharmacology','Oral contraceptive pills primarily work by:',['A. Thickening the endometrium','B. Preventing ovulation and altering cervical mucus','C. Destroying sperm','D. Preventing fertilization in fallopian tubes only'],'B'),
+  q('Fundamentals','Range of motion exercises for a bedridden patient prevent:',['A. Skin breakdown','B. Joint contractures and muscle atrophy','C. DVT only','D. Urinary tract infections'],'B'),
+  q('Med-Surg','A patient receiving a blood transfusion develops fever, chills, and back pain. First action:',['A. Slow the transfusion rate','B. Administer acetaminophen','C. Stop the transfusion immediately','D. Notify physician first'],'C'),
+  q('OB/Maternity','Which assessment is done to evaluate fetal well-being in the third trimester?',['A. CVS','B. Amniocentesis','C. Non-stress test (NST)','D. Chorionic sampling'],'C'),
+  q('Pediatrics','Epiglottitis is a medical emergency characterized by:',['A. Gradual onset barking cough','B. Sudden onset drooling, dysphagia, and tripod position','C. Low-grade fever and mild stridor','D. Productive cough and wheezing'],'B'),
+  q('Critical Care','A patient\'s ABG shows pH 7.30, PaCO2 55, HCO3 24. This indicates:',['A. Metabolic acidosis','B. Respiratory alkalosis','C. Respiratory acidosis','D. Metabolic alkalosis'],'C'),
+  q('Mental Health','Electroconvulsive therapy (ECT) is most commonly used for:',['A. Schizophrenia','B. Severe, treatment-resistant depression','C. Generalized anxiety','D. Personality disorders'],'B'),
+  q('Anatomy & Physiology','Erythropoietin is produced by the:',['A. Liver','B. Spleen','C. Kidneys','D. Bone marrow'],'C'),
+  q('Pharmacology','Which drug class is first-line for hypertension in diabetic patients?',['A. Beta-blockers','B. ACE inhibitors','C. Calcium channel blockers','D. Alpha-blockers'],'B'),
+  q('Fundamentals','A patient\'s advance directive states no CPR. The patient arrests. The nurse should:',['A. Start CPR while calling for help','B. Honor the advance directive and provide comfort measures','C. Start CPR until physician arrives','D. Consult family before deciding'],'B'),
+  q('Med-Surg','Dumping syndrome occurs after:',['A. Liver transplant','B. Partial or total gastrectomy','C. Cholecystectomy','D. Appendectomy'],'B'),
+  q('OB/Maternity','Preeclampsia is defined as hypertension with:',['A. Fever and chills','B. Proteinuria after 20 weeks gestation','C. Hypoglycemia','D. Bradycardia'],'B'),
+  q('Pediatrics','Reye syndrome in children is associated with aspirin use during:',['A. Bacterial infections','B. Viral illness (especially varicella or influenza)','C. Trauma','D. Chronic conditions'],'B'),
+  q('Critical Care','Which intervention is priority for a patient with tension pneumothorax?',['A. Chest X-ray','B. Immediate needle decompression','C. IV fluid resuscitation','D. Chest physiotherapy'],'B'),
+  q('Mental Health','Flight of ideas is associated with:',['A. Schizophrenia','B. Depression','C. Mania (bipolar disorder)','D. Anxiety'],'C'),
+  q('Anatomy & Physiology','The adrenal medulla secretes:',['A. Cortisol','B. Aldosterone','C. Epinephrine and norepinephrine','D. Estrogen'],'C'),
+  q('Pharmacology','Morphine sulfate is contraindicated in patients with:',['A. Hypertension','B. Severe respiratory depression','C. Tachycardia','D. Hyperglycemia'],'B'),
+  q('Fundamentals','Performing hourly rounding on patients primarily helps:',['A. Keep nurses busy','B. Prevent falls and pressure injuries','C. Increase documentation','D. Reduce medication errors'],'B'),
+  q('Med-Surg','Cullen\'s sign (periumbilical bruising) suggests:',['A. Appendicitis','B. Retroperitoneal hemorrhage or pancreatitis','C. Bowel obstruction','D. Liver disease'],'B'),
+  q('OB/Maternity','Inverted nipples in a breastfeeding mother can be managed with:',['A. Immediately switching to formula','B. Nipple shields and lactation support','C. Surgical correction before delivery','D. Pumping only'],'B'),
+];
+
+// ─── MEDIUM SET 1 ───
+const medium1 = [
+  q('Critical Care','A patient in cardiogenic shock will show all EXCEPT:',['A. Decreased cardiac output','B. Elevated PCWP','C. Cool clammy skin','D. Decreased SVR'],'D'),
+  q('Pharmacology','Serotonin syndrome presents with:',['A. Bradycardia and hypothermia','B. Hyperthermia, agitation, clonus, and diaphoresis','C. Dry skin and urinary retention','D. Miosis and decreased bowel sounds'],'B'),
+  q('Med-Surg','A patient with SLE (lupus) is most at risk for:',['A. Hypercoagulability and nephritis','B. Hypocalcemia only','C. Isolated skin rash','D. Splenomegaly alone'],'A'),
+  q('OB/Maternity','HELLP syndrome stands for:',['A. Hemolysis, Elevated Liver enzymes, Low Platelets','B. Hypoglycemia, Edema, Low Protein','C. Hematuria, Elevated LFTs, Leukopenia','D. Hemolysis, Elevated Lipids, Low Platelets'],'A'),
+  q('Pediatrics','Wilms tumor most commonly presents in children as:',['A. Painful hematuria','B. Abdominal mass discovered incidentally','C. Bone pain','D. Lymphadenopathy'],'B'),
+  q('Anatomy & Physiology','The Frank-Starling law states that:',['A. Increased preload decreases stroke volume','B. Cardiac output equals heart rate times stroke volume','C. Increased ventricular filling increases stroke volume','D. Afterload determines cardiac output'],'C'),
+  q('Mental Health','Dialectical Behavior Therapy (DBT) was originally developed for:',['A. Schizophrenia','B. Borderline personality disorder','C. PTSD','D. Major depression'],'B'),
+  q('Fundamentals','When implementing standard precautions, PPE decisions are based on:',['A. The patient\'s diagnosis','B. Anticipated exposure to blood/body fluids','C. Physician orders only','D. Whether the patient appears ill'],'B'),
+  q('Pharmacology','Clozapine requires mandatory monitoring of:',['A. Renal function weekly','B. Weekly CBC for agranulocytosis','C. Monthly lipid panel','D. Daily glucose'],'B'),
+  q('Critical Care','Refeeding syndrome occurs when:',['A. A patient eats too fast','B. Nutrition is reintroduced rapidly after prolonged starvation','C. Enteral feeds are initiated in a well-nourished patient','D. Parenteral nutrition is stopped abruptly'],'B'),
+  q('OB/Maternity','Which fetal heart rate pattern is most reassuring?',['A. Late decelerations','B. Variable decelerations','C. Moderate variability with accelerations','D. Prolonged deceleration >2 min'],'C'),
+  q('Anatomy & Physiology','Which hormone increases renal water reabsorption?',['A. Aldosterone','B. ANP','C. ADH (vasopressin)','D. Cortisol'],'C'),
+  q('Pediatrics','Kawasaki disease criteria include fever lasting ≥5 days plus at least 4 of 5 features, which include:',['A. Hypertension and splenomegaly','B. Conjunctivitis, rash, lymphadenopathy, lip/oral changes, extremity changes','C. Hematuria, arthritis, purpura','D. Hepatomegaly and jaundice'],'B'),
+  q('Med-Surg','A patient with Addison\'s disease in crisis (Addisonian crisis) needs immediate:',['A. Fluid restriction and potassium supplementation','B. IV corticosteroids and fluid resuscitation','C. Oral hydrocortisone','D. Mineralocorticoid only'],'B'),
+  q('Pharmacology','Vancomycin-resistant Enterococcus (VRE) is treated with:',['A. Amoxicillin','B. Linezolid or daptomycin','C. Ciprofloxacin','D. Azithromycin'],'B'),
+  q('Mental Health','In a patient with major depressive disorder, the nurse is most concerned when the patient:',['A. Reports feeling sad','B. Gains appetite after medication','C. Appears calm and states they feel better after being suicidal','D. Sleeps 10 hours per night'],'C'),
+  q('Critical Care','Neurogenic shock differs from hypovolemic shock in that it presents with:',['A. Tachycardia and vasoconstriction','B. Bradycardia and vasodilation (warm shock)','C. Cool, clammy extremities','D. Elevated SVR'],'B'),
+  q('OB/Maternity','Magnesium sulfate is used in preeclampsia primarily to:',['A. Lower blood pressure','B. Prevent seizures (eclampsia)','C. Reduce edema','D. Stimulate labor'],'B'),
+  q('Anatomy & Physiology','The juxtaglomerular apparatus releases renin in response to:',['A. Increased blood pressure','B. Hyperkalemia','C. Decreased blood pressure/volume','D. Alkalosis'],'C'),
+  q('Med-Surg','DIC (Disseminated Intravascular Coagulation) is characterized by:',['A. Isolated thrombocytosis','B. Simultaneous clotting and bleeding','C. Isolated platelet elevation','D. Hypercoagulation only'],'B'),
+  q('Pediatrics','Intussusception is treated non-surgically by:',['A. IV antibiotics','B. Air or contrast enema reduction','C. NG tube decompression','D. Steroid therapy'],'B'),
+  q('Pharmacology','Which antibiotic class can cause tendon rupture?',['A. Penicillins','B. Macrolides','C. Fluoroquinolones','D. Cephalosporins'],'C'),
+  q('Mental Health','The nurse overhears a patient making specific threats against a named individual. The nurse must:',['A. Maintain confidentiality only','B. Notify the threatened person and authorities (Tarasoff duty to warn)','C. Only document in the chart','D. Confront the patient'],'B'),
+  q('Fundamentals','Autonomy in nursing ethics means:',['A. The nurse decides what is best','B. Doing no harm','C. The patient\'s right to make decisions','D. Equitable care distribution'],'C'),
+  q('Critical Care','A patient on mechanical ventilation develops sudden-onset high peak airway pressures. Priority assessment:',['A. Increase FiO2','B. Check for pneumothorax, tube displacement, or secretion obstruction','C. Increase PEEP','D. Sedate the patient more'],'B'),
+  q('Anatomy & Physiology','Hyperkalemia causes cardiac changes by:',['A. Hyperpolarizing the cardiac cell membrane','B. Increasing the resting membrane potential toward threshold','C. Blocking calcium channels','D. Accelerating conduction velocity'],'B'),
+  q('OB/Maternity','A positive non-stress test (NST) result means:',['A. The test is abnormal','B. There are at least 2 accelerations of FHR in 20 minutes','C. The fetus is in distress','D. Contractions were induced'],'B'),
+  q('Med-Surg','Myasthenia gravis is caused by:',['A. Demyelination of peripheral nerves','B. Autoantibodies against ACh receptors at the neuromuscular junction','C. Dopamine deficiency','D. Inflammatory muscle disease'],'B'),
+  q('Pharmacology','Heparin-induced thrombocytopenia (HIT) is treated by:',['A. Increasing heparin dose','B. Switching to warfarin immediately','C. Stopping heparin and using a direct thrombin inhibitor','D. Platelet transfusion'],'C'),
+  q('Pediatrics','Epiglottitis is most commonly caused by:',['A. Parainfluenza virus','B. RSV','C. Haemophilus influenzae type b (since vaccination decline, also Streptococcus)','D. Staphylococcus aureus'],'C'),
+  q('Mental Health','Lithium toxicity at levels >2.0 mEq/L presents with:',['A. Polyuria alone','B. Coarse tremor, confusion, seizures, cardiovascular collapse','C. Mild hand tremor','D. Acne and weight gain'],'B'),
+  q('Critical Care','Which hemodynamic value reflects resistance against which the left ventricle must pump?',['A. CVP','B. PCWP','C. SVR (Systemic Vascular Resistance)','D. PAP'],'C'),
+  q('Anatomy & Physiology','Parathyroid hormone (PTH) increases serum calcium by:',['A. Inhibiting bone resorption','B. Activating osteoclasts and increasing renal calcium reabsorption','C. Decreasing intestinal calcium absorption','D. Promoting calcitonin release'],'B'),
+  q('Med-Surg','Which is an early sign of increased intracranial pressure (ICP)?',['A. Decorticate posturing','B. Changes in level of consciousness','C. Cushing\'s triad','D. Fixed dilated pupils'],'B'),
+  q('Pharmacology','Methotrexate requires supplementation with:',['A. Vitamin B12','B. Folic acid','C. Vitamin D','D. Iron'],'B'),
+  q('OB/Maternity','The Bishop score assesses:',['A. Fetal presentation','B. Cervical readiness for labor induction','C. Placental location','D. Fetal weight'],'B'),
+  q('Pediatrics','Henoch-Schönlein Purpura (HSP) characteristically causes:',['A. Bleeding from mucosal surfaces','B. Palpable purpura on buttocks/legs, arthritis, abdominal pain, nephritis','C. Petechiae only','D. Generalized lymphadenopathy'],'B'),
+  q('Mental Health','Antabuse (disulfiram) works by:',['A. Reducing alcohol cravings directly','B. Causing aversive reaction when alcohol is consumed','C. Blocking opioid receptors','D. Increasing GABA activity'],'B'),
+  q('Critical Care','A patient with pulmonary embolism will most likely show:',['A. Bradycardia and hypotension','B. Sudden onset dyspnea, chest pain, tachycardia, and possibly hypoxia','C. Bilateral crackles and productive cough','D. Gradual onset dyspnea with fever'],'B'),
+  q('Anatomy & Physiology','Which cells produce myelin in the CNS?',['A. Schwann cells','B. Astrocytes','C. Oligodendrocytes','D. Microglia'],'C'),
+  q('Pharmacology','Cyclosporine requires monitoring for:',['A. Hepatotoxicity only','B. Nephrotoxicity and hypertension','C. Ototoxicity','D. Pulmonary fibrosis'],'B'),
+  q('Med-Surg','Acute pancreatitis pain is typically:',['A. Crampy, intermittent, relieved by food','B. Constant epigastric pain radiating to the back, worsened by food','C. Right upper quadrant pain with fever only','D. Left lower quadrant pain'],'B'),
+  q('OB/Maternity','Shoulder dystocia is managed with which maneuver?',['A. Fundal pressure','B. McRoberts maneuver and suprapubic pressure','C. Immediate cesarean section only','D. Manual rotation of the fetus'],'B'),
+  q('Pediatrics','The MMR vaccine is contraindicated in:',['A. Children with mild cold','B. Children with egg allergy (mild)','C. Severely immunocompromised children','D. Children over 5 years'],'C'),
+  q('Mental Health','Cognitive restructuring in CBT aims to:',['A. Expose patients to feared situations','B. Identify and change maladaptive thought patterns','C. Use relaxation techniques only','D. Process unconscious conflicts'],'B'),
+  q('Critical Care','Septic shock is defined as sepsis with:',['A. WBC elevation only','B. Vasopressor-dependent hypotension and elevated lactate','C. Temperature >38°C','D. Positive blood cultures'],'B'),
+  q('Anatomy & Physiology','Aldosterone primarily regulates:',['A. Calcium balance','B. Sodium and water retention in the kidney','C. Blood glucose','D. Thyroid hormone release'],'B'),
+  q('Pharmacology','Which drug is used to treat opioid-induced constipation?',['A. Lactulose','B. Methylnaltrexone (Relistor)','C. Bisacodyl','D. Polyethylene glycol'],'B'),
+  q('Med-Surg','A patient with cirrhosis develops confusion, asterixis, and elevated ammonia. This is:',['A. Wernicke\'s encephalopathy','B. Hepatic encephalopathy','C. Alcohol withdrawal','D. Subdural hematoma'],'B'),
+  q('OB/Maternity','Prolapsed umbilical cord management includes:',['A. Ambulating the patient','B. Positioning the mother and relieving cord pressure manually until delivery','C. Administering oxytocin','D. Waiting for spontaneous delivery'],'B'),
+  q('Pediatrics','Sickle cell crisis is triggered by:',['A. High altitude, dehydration, infection, hypoxia','B. Overhydration and rest','C. High oxygen levels','D. Warm temperatures only'],'A'),
+];
+
+// ─── MEDIUM SET 2 ───
+const medium2 = [
+  q('Pharmacology','The mechanism of thiazide diuretics is:',['A. Inhibiting Na/K/Cl cotransporter in loop of Henle','B. Blocking Na/Cl cotransporter in distal convoluted tubule','C. Inhibiting carbonic anhydrase','D. Blocking aldosterone receptors'],'B'),
+  q('Med-Surg','Trousseau\'s sign is elicited by:',['A. Tapping on the facial nerve','B. Inflating a BP cuff and producing carpopedal spasm','C. Passive dorsiflexion of the foot','D. Pressing on the tibial nerve'],'B'),
+  q('Critical Care','ARDS Berlin criteria defines severe ARDS as PaO2/FiO2 ratio of:',['A. <300','B. <200','C. <100','D. <150'],'C'),
+  q('OB/Maternity','A deceleration that begins AFTER the peak of a contraction is:',['A. Early deceleration','B. Variable deceleration','C. Late deceleration (ominous)','D. Acceleration'],'C'),
+  q('Pediatrics','The most common type of child abuse seen by healthcare providers is:',['A. Physical abuse','B. Neglect','C. Sexual abuse','D. Emotional abuse'],'B'),
+  q('Anatomy & Physiology','In metabolic alkalosis, the body compensates by:',['A. Hyperventilation','B. Hypoventilation (retaining CO2)','C. Increasing bicarbonate excretion rapidly','D. Increasing respiratory rate'],'B'),
+  q('Mental Health','The nurse notes a patient is collecting strings and pieces of wire. In a psychiatric unit, this behavior may indicate:',['A. Hoarding behavior only','B. Potential self-harm preparation — requires assessment and intervention','C. Occupational therapy activity','D. Normal behavior'],'B'),
+  q('Pharmacology','Protamine sulfate reverses:',['A. Warfarin','B. Heparin','C. Rivaroxaban','D. Dabigatran'],'B'),
+  q('Med-Surg','In a patient with head injury, hypotonic IV fluids are avoided because:',['A. They cause hypertension','B. They worsen cerebral edema by shifting water into brain cells','C. They elevate blood glucose','D. They reduce urine output'],'B'),
+  q('OB/Maternity','Eclampsia is defined as preeclampsia plus:',['A. Severe edema','B. Seizures in the absence of other neurologic cause','C. HELLP syndrome','D. Proteinuria >5g/24hrs'],'B'),
+  q('Pediatrics','Cystic fibrosis is caused by mutation in:',['A. BRCA1 gene','B. CFTR gene causing chloride transport dysfunction','C. Factor VIII gene','D. Dystrophin gene'],'B'),
+  q('Critical Care','The Surviving Sepsis Campaign recommends administration of antibiotics within:',['A. 6 hours','B. 1 hour of recognition of septic shock','C. 3 hours','D. 30 minutes'],'B'),
+  q('Anatomy & Physiology','Which immunoglobulin crosses the placenta to provide fetal immunity?',['A. IgA','B. IgM','C. IgG','D. IgE'],'C'),
+  q('Mental Health','The CAGE questionnaire is a screening tool for:',['A. Depression','B. Anxiety','C. Alcohol use disorder','D. Psychosis'],'C'),
+  q('Pharmacology','Which SSRI has the most drug interactions due to CYP enzyme inhibition?',['A. Sertraline','B. Escitalopram','C. Fluoxetine','D. Citalopram'],'C'),
+  q('Med-Surg','A patient with Cushing\'s syndrome will most likely exhibit:',['A. Weight loss and hypoglycemia','B. Moon face, buffalo hump, central obesity, hyperglycemia','C. Hypotension and hyperkalemia','D. Thin skin and low cortisol'],'B'),
+  q('OB/Maternity','Leopold maneuvers are used to:',['A. Induce labor','B. Determine fetal lie, presentation, and position','C. Assess cervical dilation','D. Monitor contractions'],'B'),
+  q('Pediatrics','Which condition presents with a "strawberry tongue," desquamating rash, and pharyngitis?',['A. Scarlet fever (group A strep)','B. Kawasaki disease','C. Roseola','D. Measles'],'A'),
+  q('Critical Care','A patient on warfarin with INR of 8.0 and major bleeding needs:',['A. Hold next warfarin dose only','B. Vitamin K IV and 4-factor PCC or FFP','C. Heparin instead','D. Platelet transfusion'],'B'),
+  q('Anatomy & Physiology','Purkinje fibers conduct electrical impulses through the:',['A. SA node','B. AV node','C. Ventricular myocardium','D. Bundle of His'],'C'),
+  q('Mental Health','Neuroleptic malignant syndrome (NMS) presents with:',['A. Hypothermia and bradycardia','B. Hyperthermia, muscle rigidity, altered consciousness, autonomic instability','C. Extrapyramidal symptoms only','D. Hypotension and bradycardia'],'B'),
+  q('Pharmacology','Which medication requires an REMS program due to risk of teratogenicity and depression?',['A. Methotrexate','B. Isotretinoin (Accutane)','C. Thalidomide only','D. Warfarin'],'B'),
+  q('Med-Surg','Prinzmetal\'s angina is characterized by:',['A. Coronary artery plaque rupture','B. Coronary artery vasospasm at rest','C. Exercise-induced ischemia','D. Stable plaque with activity'],'B'),
+  q('OB/Maternity','Group B Streptococcus (GBS) screening occurs at:',['A. First prenatal visit','B. 35-37 weeks gestation','C. 20 weeks','D. During labor only'],'B'),
+  q('Pediatrics','Which childhood immunization contains live attenuated virus?',['A. DTaP','B. IPV','C. MMR','D. Hepatitis B'],'C'),
+  q('Critical Care','In distributive shock (septic), SVR is:',['A. Elevated','B. Normal','C. Decreased','D. Variable'],'C'),
+  q('Anatomy & Physiology','The zona glomerulosa of the adrenal cortex produces:',['A. Cortisol','B. Sex hormones','C. Aldosterone','D. Epinephrine'],'C'),
+  q('Mental Health','Which personality disorder is characterized by pervasive instability in relationships, identity, and affect?',['A. Narcissistic','B. Antisocial','C. Borderline','D. Paranoid'],'C'),
+  q('Pharmacology','The mechanism of beta-2 agonists in asthma is:',['A. Blocking histamine receptors','B. Relaxing bronchial smooth muscle via cAMP','C. Reducing inflammation directly','D. Blocking leukotriene receptors'],'B'),
+  q('Med-Surg','Which cancer marker is used to monitor prostate cancer?',['A. AFP','B. CEA','C. CA-125','D. PSA'],'D'),
+  q('OB/Maternity','Variable decelerations are caused by:',['A. Uteroplacental insufficiency','B. Umbilical cord compression','C. Fetal head compression','D. Maternal hypotension'],'B'),
+  q('Pediatrics','RSV bronchiolitis treatment in infants is primarily:',['A. Antibiotics','B. Corticosteroids','C. Supportive care (O2, fluids, suctioning)','D. Antiviral therapy routinely'],'C'),
+  q('Critical Care','Which ventilator mode delivers a set tidal volume regardless of lung compliance?',['A. Pressure support ventilation','B. CPAP','C. Volume-controlled ventilation','D. Pressure-controlled ventilation'],'C'),
+  q('Anatomy & Physiology','Intrinsic factor, necessary for B12 absorption, is produced by:',['A. Chief cells of the stomach','B. Parietal cells of the stomach','C. Pancreatic acinar cells','D. Ileal enterocytes'],'B'),
+  q('Mental Health','Motivational interviewing is used to:',['A. Confront and persuade patients to change','B. Elicit the patient\'s own motivation for change','C. Provide behavior modification techniques','D. Teach relaxation techniques'],'B'),
+  q('Pharmacology','Isoniazid (INH) requires vitamin B6 supplementation to prevent:',['A. Hepatotoxicity','B. Peripheral neuropathy','C. Optic neuritis','D. Renal toxicity'],'B'),
+  q('Med-Surg','Acute compartment syndrome is confirmed by:',['A. Elevated CK alone','B. Compartment pressure >30 mmHg or within 30 mmHg of diastolic BP','C. X-ray findings','D. Clinical signs alone'],'B'),
+  q('OB/Maternity','Placenta previa is most safely delivered by:',['A. Vaginal delivery if favorable cervix','B. Cesarean section','C. Vacuum-assisted delivery','D. Forceps delivery'],'B'),
+  q('Pediatrics','Pyloric stenosis in infants presents with:',['A. Bilious vomiting','B. Projectile non-bilious vomiting and olive-shaped mass in epigastrium','C. Bloody diarrhea','D. Abdominal distention with absent bowel sounds'],'B'),
+  q('Critical Care','A patient with liver failure develops asterixis and confusion. Lactulose is given to:',['A. Treat infection','B. Reduce ammonia by acidifying colonic contents','C. Prevent GI bleeding','D. Manage hyponatremia'],'B'),
+  q('Anatomy & Physiology','The ABO blood group antigens are located on:',['A. Plasma proteins','B. Platelets','C. Red blood cell surface','D. White blood cells'],'C'),
+  q('Mental Health','A nurse documents that a patient is "oriented x3." This means oriented to:',['A. Person, place, purpose','B. Person, place, time','C. Person, place, time, and event','D. Person only'],'B'),
+  q('Pharmacology','Fentanyl is approximately how many times more potent than morphine?',['A. 10 times','B. 50-100 times','C. 5 times','D. 200 times'],'B'),
+  q('Med-Surg','Target INR range for a mechanical heart valve is:',['A. 1.5-2.0','B. 2.5-3.5','C. 1.0-1.5','D. 3.5-4.5'],'B'),
+  q('OB/Maternity','Postpartum hemorrhage is defined as blood loss of more than:',['A. 250 mL after vaginal delivery','B. 500 mL after vaginal delivery or 1000 mL after C-section','C. 1000 mL after any delivery','D. 750 mL after vaginal delivery'],'B'),
+  q('Pediatrics','The most common cause of bacterial meningitis in school-age children is:',['A. Listeria','B. GBS','C. Neisseria meningitidis','D. E. coli'],'C'),
+  q('Critical Care','Vasopressin in septic shock works by:',['A. Increasing cardiac contractility','B. Causing vasoconstriction via V1 receptors','C. Increasing SVR by beta stimulation','D. Reducing fluid requirements'],'B'),
+  q('Anatomy & Physiology','The vagus nerve (CN X) controls:',['A. Vision','B. Hearing and balance','C. Parasympathetic innervation of heart, lungs, and GI tract','D. Facial sensation only'],'C'),
+  q('Mental Health','Which antidepressant class can cause hypertensive crisis with tyramine-rich foods?',['A. SSRI','B. SNRI','C. MAOI','D. TCA'],'C'),
+  q('Pharmacology','Ibuprofen use in third trimester is dangerous because it can cause:',['A. Neural tube defects','B. Premature closure of ductus arteriosus','C. Neonatal hypoglycemia','D. Placental abruption'],'B'),
+  q('Med-Surg','Which sign is characteristic of Parkinson\'s disease?',['A. Intention tremor','B. Pill-rolling resting tremor, rigidity, bradykinesia','C. Ballismus','D. Athetosis'],'B'),
+];
+
+// ─── MEDIUM SET 3 ───
+const medium3 = [
+  q('Critical Care','In obstructive shock (cardiac tamponade), classic Beck\'s triad includes:',['A. Hypotension, bradycardia, fever','B. Hypotension, muffled heart sounds, jugular venous distension','C. Hypertension, tachycardia, pulmonary edema','D. Pulsus paradoxus, bradycardia, hypertension'],'B'),
+  q('Pharmacology','The reversal agent for dabigatran (Pradaxa) is:',['A. Protamine sulfate','B. Vitamin K','C. Idarucizumab (Praxbind)','D. Andexanet alfa'],'C'),
+  q('OB/Maternity','In a shoulder presentation, the nurse should anticipate:',['A. Normal vaginal delivery','B. Cesarean section as vaginal delivery is impossible at term','C. Forceps-assisted delivery','D. Vacuum extraction'],'B'),
+  q('Med-Surg','Glucose-6-phosphate dehydrogenase (G6PD) deficiency causes hemolytic anemia when triggered by:',['A. High fat foods','B. Oxidant stress (e.g., certain drugs, fava beans, infections)','C. Cold exposure','D. Physical exertion'],'B'),
+  q('Pediatrics','Osteosarcoma most commonly occurs in adolescents in the:',['A. Ribs and sternum','B. Metaphysis of long bones (distal femur, proximal tibia)','C. Small bones of the hand','D. Skull'],'B'),
+  q('Anatomy & Physiology','The baroreceptors monitoring blood pressure are located in the:',['A. Hypothalamus','B. Carotid sinus and aortic arch','C. Renal cortex','D. Adrenal medulla'],'B'),
+  q('Mental Health','A patient with PTSD exhibits hypervigilance, avoidance, and intrusive memories. The first-line treatment is:',['A. Benzodiazepines','B. Antipsychotics','C. Trauma-focused CBT and SSRIs','D. ECT'],'C'),
+  q('Pharmacology','Iodine-based contrast dye used in imaging can cause contrast-induced nephropathy. The preventive strategy includes:',['A. Withholding fluids','B. IV hydration with normal saline before and after the procedure','C. Administering furosemide','D. Pre-treatment with corticosteroids only'],'B'),
+  q('Med-Surg','Horner\'s syndrome (ptosis, miosis, anhidrosis) indicates damage to:',['A. CN III','B. Cervical sympathetic chain','C. CN VII','D. CN VI'],'B'),
+  q('OB/Maternity','An amniotic fluid index (AFI) of <5 cm is classified as:',['A. Normal','B. Polyhydramnios','C. Oligohydramnios','D. Hydramnios'],'C'),
+  q('Pediatrics','Retinoblastoma in young children classically presents with:',['A. Painful red eye','B. Leukocoria (white pupillary reflex / "cat\'s eye" reflex)','C. Progressive visual field loss','D. Periorbital edema'],'B'),
+  q('Critical Care','Plateau pressure in mechanical ventilation should be kept below:',['A. 20 cmH2O','B. 30 cmH2O','C. 40 cmH2O','D. 50 cmH2O'],'B'),
+  q('Anatomy & Physiology','The mechanism of action of aspirin includes irreversible inhibition of:',['A. Lipoxygenase','B. Phospholipase A2','C. COX-1 and COX-2 (cyclooxygenase)','D. Thromboxane receptor'],'C'),
+  q('Mental Health','Sodium valproate is used for bipolar disorder. Key monitoring includes:',['A. Thyroid function tests','B. Renal function only','C. Liver function tests and ammonia level','D. CBC only'],'C'),
+  q('Pharmacology','Tacrolimus (FK506) prevents organ rejection by:',['A. Blocking IL-2 production and T-cell activation','B. Depleting B cells','C. Inhibiting purine synthesis','D. Blocking TNF'],'A'),
+  q('Med-Surg','The water-seal chamber in a chest drainage system should:',['A. Be kept above the patient\'s chest','B. Show gentle fluctuation (tidaling) with breathing','C. Show continuous bubbling when properly set up','D. Remain completely still'],'B'),
+  q('OB/Maternity','Which ACOG recommendation applies to induction of labor at 39 weeks?',['A. Should never be done without medical indication','B. Elective induction at 39 weeks is not associated with increased adverse outcomes and may reduce cesarean rate','C. Is mandatory for all low-risk pregnancies','D. Is contraindicated until 41 weeks'],'B'),
+  q('Pediatrics','The Gower sign (using hands to "walk up" legs to stand) is characteristic of:',['A. Cerebral palsy','B. Duchenne muscular dystrophy','C. Spinal muscular atrophy','D. Guillain-Barré'],'B'),
+  q('Critical Care','D-dimer is useful in PE diagnosis because:',['A. A positive result confirms PE','B. A negative result in low-pretest probability effectively rules out PE','C. It measures oxygen saturation','D. It confirms DVT location'],'B'),
+  q('Anatomy & Physiology','Surfactant deficiency in premature infants causes:',['A. Pulmonary hypertension only','B. Respiratory distress syndrome (RDS) due to alveolar collapse','C. Meconium aspiration','D. Pulmonary edema'],'B'),
+  q('Mental Health','Risk factors for suicide include all EXCEPT:',['A. Previous suicide attempt','B. Social support and reason to live','C. Chronic pain','D. Substance use disorder'],'B'),
+  q('Pharmacology','Rivaroxaban (Xarelto) works by inhibiting:',['A. Thrombin directly','B. Factor Xa','C. Vitamin K epoxide reductase','D. Platelet ADP receptor'],'B'),
+  q('Med-Surg','Turner syndrome (45,XO) presents in females with:',['A. Tall stature and gynecomastia','B. Short stature, webbed neck, and primary amenorrhea','C. Intellectual disability and trisomy','D. Precocious puberty'],'B'),
+  q('OB/Maternity','In chorioamnionitis, initial management includes:',['A. Expectant management only','B. IV broad-spectrum antibiotics and delivery','C. Tocolysis','D. Corticosteroids'],'B'),
+  q('Pediatrics','Which congenital heart defect causes the highest pulmonary blood flow?',['A. Tetralogy of Fallot','B. Pulmonary atresia','C. Ventricular septal defect (VSD) with large left-to-right shunt','D. Coarctation of the aorta'],'C'),
+  q('Critical Care','Hypothermia management after cardiac arrest (TTM) targets a temperature of:',['A. 32-34°C for 48 hours','B. 32-36°C for 24 hours','C. 36-37°C for 12 hours','D. 30-32°C for 24 hours'],'B'),
+  q('Anatomy & Physiology','The enzyme ACE (angiotensin-converting enzyme) converts:',['A. Angiotensinogen to angiotensin I','B. Angiotensin I to angiotensin II','C. Angiotensin II to aldosterone','D. Renin to angiotensinogen'],'B'),
+  q('Mental Health','Which statement about electroconvulsive therapy (ECT) is correct?',['A. Memory loss never occurs','B. It is used only as last resort','C. Short-term memory loss is common but usually temporary','D. It requires general anesthesia for weeks'],'C'),
+  q('Pharmacology','N-acetylcysteine treats acetaminophen overdose by:',['A. Blocking hepatic metabolism of acetaminophen','B. Replenishing glutathione to detoxify NAPQI','C. Increasing renal excretion','D. Binding acetaminophen in the GI tract'],'B'),
+  q('Med-Surg','Ogilvie syndrome (colonic pseudo-obstruction) is treated with:',['A. Urgent surgery','B. Neostigmine IV (if no contraindications)','C. Loperamide','D. Proton pump inhibitors'],'B'),
+  q('OB/Maternity','Hydatidiform mole is associated with markedly elevated:',['A. Estrogen','B. Progesterone','C. hCG','D. LH'],'C'),
+  q('Pediatrics','The most common type of leukemia in children is:',['A. AML','B. CLL','C. ALL (Acute lymphoblastic leukemia)','D. CML'],'C'),
+  q('Critical Care','Which ventilator strategy is used in ARDS to prevent ventilator-induced lung injury?',['A. High tidal volume ventilation','B. Lung-protective ventilation (tidal volume 6 mL/kg IBW)','C. High PEEP with high FiO2 only','D. Pressure support at high levels'],'B'),
+  q('Anatomy & Physiology','The enteric nervous system is primarily regulated by which neurotransmitter?',['A. Dopamine','B. Serotonin (5-HT)','C. GABA','D. Norepinephrine'],'B'),
+  q('Mental Health','The most effective intervention for phobias is:',['A. Systematic desensitization and exposure therapy','B. Long-term psychoanalysis','C. Medication only','D. Aversion therapy'],'A'),
+  q('Pharmacology','Which antibiotics are considered safe in pregnancy (Category B)?',['A. Tetracyclines','B. Fluoroquinolones','C. Penicillins and cephalosporins','D. Aminoglycosides'],'C'),
+  q('Med-Surg','Mixed venous oxygen saturation (SvO2) below 60% indicates:',['A. Adequate oxygen delivery','B. Increased oxygen extraction due to inadequate delivery or increased demand','C. Normal cardiac output','D. Hyperoxia'],'B'),
+  q('OB/Maternity','Velamentous cord insertion increases the risk of:',['A. Placenta previa','B. Vasa previa and fetal exsanguination at membrane rupture','C. Cord prolapse only','D. Preeclampsia'],'B'),
+  q('Pediatrics','Crigler-Najjar syndrome in neonates involves a deficiency of:',['A. Glucose-6-phosphatase','B. UDP-glucuronyl transferase (UGT1A1)','C. Phenylalanine hydroxylase','D. Homogentisate oxidase'],'B'),
+  q('Critical Care','The Parkland formula for burn fluid resuscitation uses:',['A. 2 mL/kg/% TBSA Ringer\'s lactate over 24 hours','B. 4 mL/kg/% TBSA Ringer\'s lactate over 24 hours (half in first 8 hrs)','C. 1 mL/kg/% TBSA normal saline','D. 3 mL/kg/% TBSA colloid'],'B'),
+  q('Anatomy & Physiology','P-glycoprotein in the blood-brain barrier primarily functions to:',['A. Transport glucose into the brain','B. Pump lipophilic drugs back out of the CNS','C. Allow passive diffusion of drugs','D. Facilitate amino acid transport'],'B'),
+  q('Mental Health','A patient on lithium reports nausea and hand tremor at a level of 0.9 mEq/L. The nurse should:',['A. Immediately stop lithium','B. Document as mild side effects and ensure adequate hydration/salt intake','C. Double the dose','D. Switch to valproate immediately'],'B'),
+  q('Pharmacology','Oseltamivir (Tamiflu) should be initiated within how many hours of flu symptom onset for maximum effectiveness?',['A. 24 hours','B. 48 hours','C. 72 hours','D. 96 hours'],'B'),
+  q('Med-Surg','Zenker\'s diverticulum is a pouch in the:',['A. Duodenum','B. Sigmoid colon','C. Hypopharynx/upper esophagus','D. Jejunum'],'C'),
+  q('OB/Maternity','Biophysical profile (BPP) score includes all EXCEPT:',['A. Fetal breathing movements','B. Maternal blood pressure','C. Fetal tone','D. Amniotic fluid volume'],'B'),
+  q('Pediatrics','Which metabolic condition causes a "musty" or "mousy" urine odor?',['A. MSUD (maple syrup urine disease)','B. Phenylketonuria (PKU)','C. Galactosemia','D. Tyrosinemia'],'B'),
+  q('Critical Care','In acute liver failure, which intervention takes priority for cerebral edema management?',['A. Lactulose administration','B. Head of bed elevation and osmotherapy (mannitol/hypertonic saline)','C. Protein restriction only','D. Hemodialysis immediately'],'B'),
+  q('Anatomy & Physiology','Normal QRS duration on ECG is:',['A. <80 ms','B. 80-120 ms','C. 120-200 ms','D. >200 ms'],'B'),
+  q('Mental Health','The nurse models behavior during role-playing with a patient. This is an example of:',['A. Psychoanalytic therapy','B. Behavioral therapy technique (modeling)','C. Cognitive therapy','D. Existential therapy'],'B'),
+  q('Pharmacology','Allopurinol treats gout by:',['A. Increasing uric acid excretion','B. Inhibiting xanthine oxidase to reduce uric acid production','C. Blocking inflammatory cytokines','D. Alkalinizing urine only'],'B'),
+  q('Med-Surg','Which diagnostic test is most specific for diagnosing myocardial infarction?',['A. CK-MB','B. LDH','C. Troponin I or T','D. Myoglobin'],'C'),
+];
+
+// ─── HARD SET 1 ───
+const hard1 = [
+  q('Critical Care','In hepatorenal syndrome (HRS) type 1, the primary pathophysiological mechanism is:',['A. Direct nephrotoxin injury','B. Splanchnic vasodilation leading to renal vasoconstriction and hypoperfusion','C. Urinary obstruction','D. Glomerulonephritis'],'B'),
+  q('Pharmacology','Phenytoin toxicity signs at progressively higher levels follow the mnemonic:',['A. Nystagmus → ataxia → mental status changes → cardiac arrhythmias (NAMCA)','B. Bradycardia → seizure → coma','C. Tremor → psychosis → hepatotoxicity','D. Renal failure → optic neuritis → GI bleed'],'A'),
+  q('Med-Surg','A patient has pH 7.48, PaCO2 30, HCO3 22, Na 140, Cl 100. Anion gap = ?',['A. 14','B. 18','C. 22','D. 10'],'B'),
+  q('OB/Maternity','Friedman\'s curve describes the expected pattern of:',['A. Fetal heart rate during labor','B. Uterine contraction frequency','C. Cervical dilation and fetal descent over time in labor','D. Maternal blood pressure in labor'],'C'),
+  q('Pediatrics','The mechanism of injury in shaken baby syndrome primarily causes damage via:',['A. Cortical contusion from impact','B. Rotational acceleration-deceleration forces causing subdural hematoma and diffuse axonal injury','C. Epidural hematoma from skull fracture','D. Subarachnoid bleed from aneurysm'],'B'),
+  q('Anatomy & Physiology','The Hering-Breuer reflex prevents over-inflation by:',['A. Chemoreceptors detecting CO2 levels','B. Pulmonary stretch receptors signaling the inspiratory center to cease inspiration','C. Peripheral O2 receptors','D. Aortic body receptors'],'B'),
+  q('Mental Health','In milieu therapy, the therapeutic environment is designed to:',['A. Isolate patients for safety','B. Create a structured community that models healthy social behavior','C. Provide 1:1 intensive therapy only','D. Eliminate all stress'],'B'),
+  q('Pharmacology','A patient taking warfarin begins rifampin. Expected INR change:',['A. INR increases (over-anticoagulation)','B. INR decreases (sub-therapeutic) due to CYP2C9 induction by rifampin','C. No change','D. INR becomes unpredictable only'],'B'),
+  q('Critical Care','The formula for oxygen delivery (DO2) is:',['A. CO × SaO2','B. CO × (Hgb × 1.34 × SaO2 + 0.003 × PaO2)','C. HR × SV × PaO2','D. CO × CaO2 where CaO2 = Hgb × 1.34 × SaO2'],'D'),
+  q('Anatomy & Physiology','Tubular secretion of H+ and reabsorption of HCO3- occurs primarily in the:',['A. Bowman\'s capsule','B. Proximal convoluted tubule','C. Glomerulus','D. Collecting duct only'],'B'),
+  q('Med-Surg','Lambert-Eaton Myasthenic Syndrome differs from myasthenia gravis in that:',['A. It affects cranial nerves more','B. Strength improves with repeated activity (facilitation); associated with small cell lung cancer','C. Anti-AChR antibodies are present','D. It affects young women predominantly'],'B'),
+  q('OB/Maternity','In twin-to-twin transfusion syndrome (TTTS), the donor twin typically presents with:',['A. Polyhydramnios and hydrops','B. Oligohydramnios, growth restriction, and hypovolemia','C. Macrosomia','D. Polycythemia and cardiac hypertrophy'],'B'),
+  q('Pediatrics','Hemolytic uremic syndrome (HUS) triad includes:',['A. Thrombocytopenia, hemolytic anemia, renal failure','B. Proteinuria, hematuria, hypertension','C. Fever, rash, arthralgias','D. Pancytopenia and splenomegaly'],'A'),
+  q('Pharmacology','The mechanism of vancomycin against MRSA involves:',['A. Inhibiting DNA gyrase','B. Binding to D-Ala-D-Ala terminus of peptidoglycan precursor, blocking cell wall synthesis','C. Disrupting cell membrane integrity','D. Inhibiting 50S ribosomal subunit'],'B'),
+  q('Critical Care','Intra-aortic balloon pump (IABP) counterpulsation improves coronary perfusion by:',['A. Inflating during systole, deflating in diastole','B. Deflating in systole (reducing afterload) and inflating in diastole (increasing coronary perfusion)','C. Continuously inflating throughout the cycle','D. Inflating in systole and diastole alternately'],'B'),
+  q('Anatomy & Physiology','The enterohepatic circulation recycles:',['A. Cholesterol only','B. Bile acids between gut and liver','C. Bilirubin directly','D. Triglycerides'],'B'),
+  q('Mental Health','Clozapine\'s superior efficacy in treatment-resistant schizophrenia is attributed to its:',['A. Selective D2 blockade','B. High D2 affinity','C. Multi-receptor antagonism including D4, 5-HT2A, and low D2 affinity with high alpha/H1/M1 blockade','D. Rapid D2 dissociation and 5-HT1A partial agonism'],'C'),
+  q('OB/Maternity','Category III fetal heart rate tracing (sinusoidal pattern or absent variability with late decelerations) requires:',['A. Continued monitoring and reassurance','B. Immediate evaluation and delivery if pattern cannot be corrected','C. Amnioinfusion only','D. Administration of terbutaline'],'B'),
+  q('Pharmacology','Zero-order kinetics in pharmacology means:',['A. Drug elimination is proportional to concentration','B. A constant amount of drug is eliminated per unit time regardless of concentration (saturation)','C. Elimination follows first-order below Km','D. Half-life remains constant'],'B'),
+  q('Med-Surg','In type 2 heparin-induced thrombocytopenia (HIT), the pathophysiology involves:',['A. Direct bone marrow suppression','B. IgG antibodies against heparin-PF4 complex activating platelets and causing thrombosis','C. Direct platelet lysis by heparin','D. Complement-mediated hemolysis'],'B'),
+  q('Critical Care','In severe TBI management, the "lund concept" versus "CPP-targeted therapy" differ in their approach to:',['A. Only antibiotic prophylaxis','B. ICP management philosophy — volume reduction vs. perfusion maintenance','C. Sedation protocols','D. Nutrition timing'],'B'),
+  q('Pediatrics','Ornithine transcarbamylase (OTC) deficiency is characterized by all EXCEPT:',['A. X-linked inheritance','B. Hyperammonemia','C. Elevated orotic acid in urine','D. Metabolic acidosis (it causes respiratory alkalosis)'],'D'),
+  q('Anatomy & Physiology','The equation for mean arterial pressure (MAP) is:',['A. (SBP + DBP) / 2','B. DBP + (SBP - DBP) / 3','C. CO × SVR','D. Both B and C are correct'],'D'),
+  q('Pharmacology','Adverse effect of aminoglycoside antibiotics most important for nursing monitoring:',['A. Hepatotoxicity and rash','B. Nephrotoxicity and ototoxicity (monitor peak/trough and renal function)','C. Pulmonary fibrosis','D. Bone marrow suppression'],'B'),
+  q('OB/Maternity','Retained placental fragments causing secondary postpartum hemorrhage are most likely to present at:',['A. Immediately after delivery','B. Day 7-10 postpartum','C. 4-6 weeks postpartum','D. 6 hours postpartum'],'B'),
+  q('Med-Surg','Pulsus paradoxus >10 mmHg is classic for:',['A. Hypertrophic cardiomyopathy','B. Cardiac tamponade','C. Mitral stenosis','D. Constrictive pericarditis'],'B'),
+  q('Critical Care','In ARDS, the prone positioning strategy improves oxygenation primarily by:',['A. Reducing FiO2 requirements','B. Recruiting dorsal lung segments and reducing V/Q mismatch','C. Decreasing secretions','D. Reducing pleural pressure only'],'B'),
+  q('Pediatrics','Meckel\'s diverticulum, when symptomatic, most commonly presents in children as:',['A. Crampy abdominal pain with watery diarrhea','B. Painless lower GI bleeding (from ectopic gastric mucosa)','C. Bilious vomiting','D. Umbilical fistula'],'B'),
+  q('Mental Health','The "window of tolerance" concept in trauma therapy refers to:',['A. The time frame for administering medication after trauma','B. The optimal zone of arousal where a person can process trauma without being overwhelmed or dissociating','C. The period of safe trauma disclosure','D. The therapeutic timeline for recovery'],'B'),
+  q('Anatomy & Physiology','The driving pressure in mechanical ventilation is defined as:',['A. Peak airway pressure','B. Plateau pressure minus PEEP','C. Mean airway pressure','D. PEEP alone'],'B'),
+  q('Pharmacology','Which DIRECT oral anticoagulant does NOT require dose adjustment in renal impairment to the same degree as others?',['A. Rivaroxaban','B. Apixaban','C. Dabigatran','D. Edoxaban'],'B'),
+  q('OB/Maternity','Fetomaternal hemorrhage (Kleihauer-Betke test) guides dosing of:',['A. Magnesium sulfate','B. Rh immune globulin (RhoGAM)','C. Oxytocin','D. Betamethasone'],'B'),
+  q('Med-Surg','In re-expansion pulmonary edema, the pathophysiology involves:',['A. Left heart failure from fluid overload','B. Rapid negative pressure changes and reperfusion injury when lung re-expands too quickly','C. Pneumonia after chest tube','D. Aspiration during thoracentesis'],'B'),
+  q('Critical Care','The Murray score (Lung Injury Score) in ARDS incorporates:',['A. Only PaO2/FiO2 ratio','B. CXR consolidation, PaO2/FiO2, PEEP, and compliance','C. ABG, WBC, and temperature','D. Troponin and BNP'],'B'),
+  q('Pediatrics','Beckwith-Wiedemann syndrome predisposes to which childhood cancer?',['A. ALL','B. Wilms tumor (nephroblastoma) and hepatoblastoma','C. Retinoblastoma','D. Neuroblastoma'],'B'),
+  q('Anatomy & Physiology','T lymphocytes mature in which organ?',['A. Bone marrow','B. Spleen','C. Thymus','D. Lymph nodes'],'C'),
+  q('Mental Health','Recovery-oriented care in mental health emphasizes:',['A. Symptom elimination as the primary goal','B. Compliance with medication above all','C. Patient strengths, self-determination, and meaningful life beyond illness','D. Long-term institutionalization for safety'],'C'),
+  q('Pharmacology','Bleomycin causes lung toxicity by:',['A. Alkylating DNA strands directly','B. Causing free radical damage to pulmonary cells (deficient bleomycin hydrolase in lungs)','C. Inhibiting topoisomerase II','D. Disrupting microtubule formation'],'B'),
+  q('Critical Care','ECMO (extracorporeal membrane oxygenation) in VV configuration treats:',['A. Cardiogenic shock primarily','B. Severe respiratory failure (ARDS) by oxygenating blood outside the body','C. Combined cardiac and respiratory failure','D. Pulmonary hypertension only'],'B'),
+  q('OB/Maternity','Couvelaire uterus is a complication of:',['A. Placenta previa','B. Abruptio placentae (severe) with blood infiltrating myometrium','C. Chorioamnionitis','D. Uterine rupture'],'B'),
+  q('Med-Surg','Osler-Weber-Rendu syndrome (HHT) causes:',['A. Colonic polyposis','B. Hereditary arteriovenous malformations and telangiectasias with mucocutaneous bleeding','C. Inherited platelet dysfunction','D. Factor V Leiden mutation'],'B'),
+  q('Pediatrics','Angelman syndrome clinical features include:',['A. Overgrowth and macroglossia','B. Happy demeanor, ataxia, minimal speech, seizures (maternal UBE3A deletion)','C. Elfin facies and hypercalcemia','D. Obesity and hypogonadism'],'B'),
+  q('Anatomy & Physiology','Fick\'s principle for cardiac output measurement uses:',['A. Thermodilution alone','B. CO = VO2 / (CaO2 - CvO2)','C. CO = MAP / SVR','D. CO = HR × EDV'],'B'),
+  q('Pharmacology','Linezolid causes serotonin syndrome when combined with:',['A. Penicillins','B. SSRIs and MAOIs (linezolid is a weak MAOI)','C. Corticosteroids','D. Aminoglycosides'],'B'),
+  q('Critical Care','Stress ulcer prophylaxis in ICU is most indicated when:',['A. Any ICU patient','B. Patients requiring mechanical ventilation >48 hrs or with coagulopathy','C. Only patients with GI bleed history','D. Post-operative patients only'],'B'),
+  q('OB/Maternity','In a patient with dichorionic-diamniotic twins, how are they identified on early ultrasound?',['A. Single placenta with dividing membrane','B. Two separate placentas or thick membrane with "twin peak" (lambda) sign','C. No membrane present','D. Single placenta only'],'B'),
+  q('Med-Surg','Gitelman syndrome vs. Bartter syndrome: Gitelman affects the:',['A. Thick ascending limb','B. Distal convoluted tubule (NCC cotransporter mutation)','C. Collecting duct','D. Proximal tubule'],'B'),
+  q('Pediatrics','Transposition of the great arteries (TGA) is characterized by:',['A. Ventricular septal defect with pulmonary stenosis','B. Aorta arising from the right ventricle and pulmonary artery from the left ventricle — cyanosis at birth','C. Patent ductus arteriosus with normal great vessels','D. Aortic stenosis and right ventricular hypertrophy'],'B'),
+  q('Mental Health','Positive symptoms of schizophrenia include all EXCEPT:',['A. Hallucinations','B. Delusions','C. Alogia and flat affect','D. Disorganized speech'],'C'),
+  q('Anatomy & Physiology','The mechanism by which CO2 is primarily transported in blood is:',['A. Dissolved in plasma','B. Bound to hemoglobin as oxyhemoglobin','C. As bicarbonate (HCO3-) via the chloride shift','D. As carbamino compounds primarily'],'C'),
+  q('Pharmacology','Which drug causes lupus-like syndrome with a specific pattern?',['A. Rifampin','B. Hydralazine and procainamide (anti-histone antibodies)','C. Isoniazid only','D. Methyldopa and penicillamine'],'B'),
+];
+
+// ─── HARD SET 2 ───
+const hard2 = [
+  q('Critical Care','Permissive hypercapnia in ARDS allows PaCO2 to rise to protect against:',['A. Hypoxemia','B. Barotrauma and volutrauma from high tidal volumes','C. Atelectasis','D. Oxygen toxicity'],'B'),
+  q('Pharmacology','Clopidogrel is a prodrug requiring CYP2C19 activation. Poor metabolizers have:',['A. Increased bleeding risk','B. Reduced antiplatelet effect and increased cardiovascular event risk','C. No clinical difference','D. Enhanced drug levels'],'B'),
+  q('OB/Maternity','In Antiphospholipid Antibody Syndrome (APS), recurrent pregnancy loss occurs due to:',['A. Fetal chromosomal abnormalities','B. Placental thrombosis and uteroplacental insufficiency','C. Uterine anatomical abnormalities','D. Maternal autoimmune attack on fetal tissue'],'B'),
+  q('Med-Surg','Brown-Séquard syndrome results from hemisection of the spinal cord and presents with:',['A. Bilateral loss of all modalities below the lesion','B. Ipsilateral motor loss and loss of position/vibration sense; contralateral pain/temperature loss','C. Bilateral loss of pain and temperature with preserved motor','D. Central cord syndrome pattern'],'B'),
+  q('Pediatrics','DiGeorge syndrome is caused by deletion at chromosome 22q11 and results in:',['A. Hypercalcemia and T-cell excess','B. Hypocalcemia, T-cell deficiency, congenital heart defects, and cleft palate','C. Hyperparathyroidism','D. B-cell deficiency only'],'B'),
+  q('Anatomy & Physiology','The Bohr effect describes hemoglobin\'s response to:',['A. Temperature only','B. Increased CO2/decreased pH shifting oxygen dissociation curve rightward (decreased O2 affinity)','C. Increased pH shifting curve leftward','D. 2,3-DPG decreasing O2 affinity'],'B'),
+  q('Mental Health','Mentalization-based therapy (MBT) primarily targets:',['A. Cognitive distortions','B. Capacity to understand mental states in self and others (borderline PD)','C. Behavioral avoidance','D. Unconscious drives'],'B'),
+  q('Pharmacology','The "ceiling effect" of buprenorphine means:',['A. It cannot be reversed by naloxone','B. Beyond a certain dose, additional buprenorphine does not produce more respiratory depression','C. It is ineffective above moderate doses','D. It causes respiratory stimulation at high doses'],'B'),
+  q('Critical Care','In massive transfusion protocol (MTP), the preferred ratio of pRBC:FFP:platelets is:',['A. 6:1:1','B. 1:1:1','C. 2:1:1','D. 4:2:1'],'B'),
+  q('OB/Maternity','In Rh incompatibility, hemolysis occurs because:',['A. Maternal Rh+ antibodies cross placenta and destroy Rh- fetal cells','B. Maternal Rh- IgG antibodies cross placenta and destroy Rh+ fetal cells','C. Fetal antibodies attack maternal cells','D. Direct complement activation'],'B'),
+  q('Anatomy & Physiology','Type IV hypersensitivity (delayed/cell-mediated) is exemplified by:',['A. Anaphylaxis','B. Hemolytic transfusion reaction','C. Tuberculin skin test (PPD)','D. Serum sickness'],'C'),
+  q('Med-Surg','Anti-GBM (Goodpasture\'s) disease causes antibodies against:',['A. Podocyte proteins','B. Type IV collagen in glomerular and pulmonary basement membranes','C. ANA and dsDNA','D. ANCA'],'B'),
+  q('Pediatrics','The mechanism of injury in necrotizing enterocolitis (NEC) involves:',['A. Viral invasion of bowel wall','B. Ischemic injury, bacterial invasion, and inflammatory cascade in premature gut','C. Genetic mutation in tight junctions','D. Meconium plug obstruction'],'B'),
+  q('Pharmacology','Aminoglycosides exhibit concentration-dependent killing and post-antibiotic effect, supporting:',['A. Multiple small daily doses','B. Once-daily dosing (ODD) to maximize peak/MIC ratio','C. Continuous infusion','D. Dose reduction in all patients'],'B'),
+  q('Critical Care','Cardiogenic pulmonary edema differs from non-cardiogenic (ARDS) pulmonary edema by:',['A. Hypoxemia is present in cardiogenic only','B. Elevated PCWP (>18 mmHg) in cardiogenic vs. normal PCWP in ARDS','C. Bilateral infiltrates in ARDS only','D. Response to diuretics in ARDS only'],'B'),
+  q('OB/Maternity','Uterine inversion classification: Grade 3 (complete) inversion means:',['A. Fundus dimples but not beyond the cervix','B. Fundus passes through the cervix and into the vaginal canal','C. Uterus inverts beyond the introitus (total inversion)','D. Fundus descends through the cervix only'],'C'),
+  q('Anatomy & Physiology','The mechanism of the sodium-potassium ATPase pump is:',['A. Moves 2 Na+ out and 3 K+ in per cycle','B. Moves 3 Na+ out and 2 K+ in per cycle (electrogenic)','C. Moves Na+ and K+ in equal amounts','D. Passive antiporter'],'B'),
+  q('Med-Surg','TTP (Thrombotic Thrombocytopenic Purpura) pentad includes thrombocytopenia, MAHA, renal dysfunction, fever, and:',['A. Disseminated intravascular coagulation','B. Neurological symptoms (confusion, seizures)','C. Hepatomegaly','D. Splenomegaly only'],'B'),
+  q('Pediatrics','The most common inherited bleeding disorder is:',['A. Hemophilia A','B. Von Willebrand disease','C. Hemophilia B','D. Bernard-Soulier syndrome'],'B'),
+  q('Mental Health','Polypharmacy in elderly psychiatric patients increases risk of:',['A. Therapeutic enhancement only','B. QT prolongation, falls, anticholinergic burden, and serotonin syndrome','C. Improved symptom control without adverse effects','D. Reduced medication interactions'],'B'),
+  q('Pharmacology','The mechanism of carbapenems differs from penicillins in:',['A. They target RNA synthesis','B. Greater stability against most beta-lactamases (broadest coverage)','C. They do not bind PBPs','D. They have no cross-reactivity with penicillins'],'B'),
+  q('Critical Care','In ventilator-associated pneumonia (VAP) prevention, evidence-based bundles include:',['A. Prone positioning only','B. HOB elevation 30-45°, daily SAT/SBT, oral care with chlorhexidine, subglottic suctioning','C. Prophylactic antibiotics for all ventilated patients','D. Changing ventilator circuits daily'],'B'),
+  q('OB/Maternity','Cervical insufficiency is treated prophylactically with:',['A. Tocolytics','B. Cervical cerclage (at 12-14 weeks)','C. Progesterone vaginal suppositories only','D. Bed rest alone'],'B'),
+  q('Anatomy & Physiology','The complement cascade\'s membrane attack complex (MAC) causes cell death by:',['A. Inducing apoptosis','B. Forming pores in the target cell membrane causing osmotic lysis','C. Activating intracellular caspases','D. Opsonization for phagocytosis'],'B'),
+  q('Med-Surg','The CHADS2-VASc score is used for:',['A. Severity of PE','B. Stroke risk stratification in non-valvular atrial fibrillation','C. Severity of heart failure','D. DVT risk assessment'],'B'),
+  q('Pediatrics','Fragile X syndrome is caused by:',['A. Trisomy','B. CGG trinucleotide repeat expansion in FMR1 gene on X chromosome','C. Large deletion on chromosome 15','D. Uniparental disomy'],'B'),
+  q('Pharmacology','Serotonin syndrome vs. NMS differentiation: serotonin syndrome has:',['A. Bradyreflexia and lead-pipe rigidity','B. Hyperreflexia, clonus, and rapid onset (hours); NMS has slow onset, lead-pipe rigidity','C. Normal reflexes and slow onset','D. Identical presentation'],'B'),
+  q('Critical Care','The lactate clearance goal in sepsis resuscitation is:',['A. Normalize within 1 hour','B. >10% decrease every 2 hours or normalization within 2-4 hours','C. Any decrease within 6 hours','D. Lactate below 4 mmol/L within 1 hour'],'B'),
+  q('OB/Maternity','Polyhydramnios is associated with:',['A. Renal agenesis','B. Fetal swallowing abnormalities (esophageal atresia, anencephaly, GI obstruction)','C. Placental insufficiency','D. Bilateral renal dysplasia'],'B'),
+  q('Anatomy & Physiology','The hyperosmolar environment of the renal medulla is maintained by:',['A. Active Na transport in collecting duct','B. Countercurrent multiplier in loop of Henle and urea recycling','C. ADH acting on proximal tubule','D. Aldosterone action in medulla'],'B'),
+  q('Med-Surg','In acute mesenteric ischemia, the most common etiology is:',['A. Mesenteric venous thrombosis','B. Arterial embolism (commonly to SMA from cardiac source)','C. Non-occlusive mesenteric ischemia','D. Aortic dissection'],'B'),
+  q('Pediatrics','Noonan syndrome is associated with which cardiac defect most commonly?',['A. ASD','B. Pulmonary stenosis and hypertrophic cardiomyopathy','C. VSD','D. Coarctation of aorta'],'B'),
+  q('Mental Health','Pharmacogenomics in psychiatry: CYP2D6 poor metabolizers on TCAs are at risk for:',['A. Subtherapeutic drug levels','B. Toxicity due to accumulation from reduced metabolism','C. No clinical difference','D. Faster metabolism requiring higher doses'],'B'),
+  q('Pharmacology','The mechanism of resistance in MRSA involves:',['A. Producing beta-lactamase','B. Acquiring mecA gene encoding altered PBP2a with low beta-lactam affinity','C. Efflux pumps only','D. Reduced membrane permeability only'],'B'),
+  q('Critical Care','In neurogenic pulmonary edema (NPE) following severe TBI or SAH, the mechanism involves:',['A. Left heart failure from increased cardiac output','B. Massive sympathetic surge causing pulmonary hypertension and capillary stress failure','C. Aspiration pneumonitis','D. ARDS from systemic inflammation only'],'B'),
+  q('OB/Maternity','Fetal hydrops is defined as abnormal fluid accumulation in ≥2 fetal compartments. Most common immune cause is:',['A. ABO incompatibility','B. Rh (D) alloimmunization','C. Kell alloimmunization','D. Kidd antigen incompatibility'],'B'),
+  q('Pediatrics','Phenylketonuria (PKU) requires restriction of which amino acid to prevent intellectual disability?',['A. Tyrosine','B. Phenylalanine','C. Tryptophan','D. Leucine'],'B'),
+  q('Anatomy & Physiology','Inhibitory postsynaptic potentials (IPSPs) are typically produced by:',['A. Na+ influx','B. K+ efflux or Cl- influx (hyperpolarization)','C. Ca2+ influx','D. Na+/K+ ATPase activation'],'B'),
+  q('Med-Surg','Inferior MI is most commonly caused by occlusion of which artery?',['A. Left anterior descending (LAD)','B. Right coronary artery (RCA)','C. Left circumflex','D. Diagonal branch'],'B'),
+  q('Pharmacology','Which drug combination is absolutely contraindicated due to extreme hypertensive crisis?',['A. SSRI and SNRI together','B. MAOI and tyramine-rich food or sympathomimetics','C. SSRI and TCA','D. Lithium and NSAID'],'B'),
+  q('Critical Care','In acute decompensated heart failure with cardiogenic shock, inotropic support choices include:',['A. Metoprolol IV and nitroglycerin','B. Dobutamine or milrinone (PDE3 inhibitor)','C. Dopamine at renal doses only','D. Vasopressin as first choice'],'B'),
+  q('OB/Maternity','The Mauriceau-Smellie-Veit maneuver is used for:',['A. Managing shoulder dystocia','B. Delivering the aftercoming head in vaginal breech delivery','C. Rotating an occiput posterior fetus','D. Managing cord prolapse'],'B'),
+  q('Pediatrics','Biliary atresia surgery (Kasai portoenterostomy) is most successful if performed:',['A. After 6 months of age','B. Before 60-90 days of life','C. At 3-4 months','D. After failed liver transplant'],'B'),
+  q('Anatomy & Physiology','Arachidonic acid is converted to prostaglandins by:',['A. Phospholipase C','B. Cyclooxygenase (COX) enzymes','C. Lipoxygenase (producing leukotrienes)','D. Thromboxane synthase only'],'B'),
+  q('Mental Health','The most common side effect leading to discontinuation of SSRIs is:',['A. Sedation','B. Sexual dysfunction','C. Weight gain','D. Anxiety'],'B'),
+  q('Pharmacology','Digoxin toxicity is treated with digoxin-specific antibody fragments (Digibind/DigiFab). The number of vials is calculated from:',['A. Serum digoxin level × weight (kg) / 100','B. Digoxin body load using serum level × Vd × weight or total ingested dose','C. Simply based on clinical symptoms only','D. Fixed dose of 10 vials always'],'B'),
+  q('Critical Care','Point-of-care ultrasound in cardiac arrest (POCUS) is used to:',['A. Replace CPR for diagnosis','B. Identify reversible causes (tamponade, PE, pneumothorax, hypovolemia) during pulse checks','C. Confirm brain death','D. Measure cardiac output only'],'B'),
+  q('OB/Maternity','In percreta (placenta accreta spectrum most severe), the placenta invades:',['A. Only the decidua basalis','B. Beyond the myometrium through the serosa into adjacent organs','C. To the myometrium only','D. Through the endometrium to the myometrium'],'B'),
+  q('Anatomy & Physiology','The hepatic acinus (functional unit of liver) Zone 3 (pericentral) is most susceptible to:',['A. Viral hepatitis','B. Ischemic injury and acetaminophen toxicity (lowest O2 tension)','C. Biliary cirrhosis','D. Steatosis from obesity mainly'],'B'),
+  q('Med-Surg','Polycythemia vera is characterized by:',['A. Low EPO and low RBC mass','B. Low EPO with elevated RBC mass (JAK2 mutation)','C. High EPO and elevated RBC mass','D. Normal JAK2 with elevated WBC only'],'B'),
+  q('Pediatrics','Transient tachypnea of the newborn (TTN) is caused by:',['A. Surfactant deficiency','B. Delayed clearance of fetal lung fluid (common after C-section)','C. Meconium aspiration','D. Pulmonary hypertension'],'B'),
+  q('Mental Health','Shared decision-making in psychiatric care means:',['A. The clinician decides and informs the patient','B. Family makes all decisions','C. Patient and clinician collaboratively choose treatment based on evidence and patient preferences','D. The patient decides without clinical input'],'C'),
+];
+
+// ─── HARD SET 3 ───
+const hard3 = [
+  q('Critical Care','Prone positioning in ARDS should be continued for at least:',['A. 4-8 hours','B. 16-18 hours per session','C. 24 hours continuously','D. 2-4 hours only'],'B'),
+  q('Pharmacology','Mechanism of resistance to fluoroquinolones in gram-negative bacteria:',['A. Beta-lactamase production','B. Mutations in DNA gyrase (gyrA) or topoisomerase IV (parC), efflux pumps, and porin loss','C. Altered 30S ribosome','D. Enzymatic drug acetylation'],'B'),
+  q('OB/Maternity','Uterine rupture vs. uterine dehiscence: uterine rupture involves:',['A. Partial thickness tear without fetal/maternal compromise','B. Full-thickness tear with potential extrusion of fetus and catastrophic hemorrhage','C. Only scar tissue separation','D. Separation of decidua only'],'B'),
+  q('Anatomy & Physiology','The Goldman equation calculates:',['A. Cardiac output','B. Membrane potential accounting for multiple ion permeabilities','C. Oxygen dissociation','D. Glomerular filtration rate'],'B'),
+  q('Med-Surg','Conn\'s syndrome (primary hyperaldosteronism) causes:',['A. Hyperkalemia and metabolic acidosis','B. Hypokalemia, hypertension, and metabolic alkalosis','C. Hyponatremia and hypotension','D. Hypernatremia and Hypocalcemia'],'B'),
+  q('Pediatrics','Ewing sarcoma genetics: the most common translocation is:',['A. t(9;22) Philadelphia chromosome','B. t(11;22) producing EWS-FLI1 fusion protein','C. t(14;18) BCL2','D. t(8;14) MYC'],'B'),
+  q('Mental Health','Clozapine monitoring after 6 months of stable therapy in the US allows ANC to be checked:',['A. Weekly indefinitely','B. Monthly (if ANC remains normal during monitoring period)','C. Every 3 months','D. Daily monitoring required always'],'B'),
+  q('Pharmacology','Mechanism of action of daptomycin:',['A. Inhibiting cell wall synthesis by binding PBPs','B. Inserting into gram-positive bacterial membrane via calcium-dependent binding, disrupting membrane potential','C. Inhibiting protein synthesis at 30S ribosome','D. Inhibiting RNA polymerase'],'B'),
+  q('Critical Care','Venovenous ECMO differs from venoarterial ECMO in that VA-ECMO:',['A. Only supports oxygenation','B. Provides both cardiac and respiratory support (returns oxygenated blood to arterial system)','C. Cannot be used in adults','D. Requires less anticoagulation'],'B'),
+  q('OB/Maternity','The mechanism of action of carboprost (Hemabate) in postpartum hemorrhage:',['A. Prostaglandin E2 receptor agonism','B. Prostaglandin F2-alpha analog causing uterine contraction (contraindicated in asthma)','C. Oxytocin receptor agonism','D. Ergot alkaloid effect'],'B'),
+  q('Anatomy & Physiology','The juxtaglomerular cells that produce renin are modified:',['A. Endothelial cells of the glomerulus','B. Smooth muscle cells of the afferent arteriole','C. Macula densa cells','D. Mesangial cells'],'B'),
+  q('Med-Surg','Hereditary hemorrhagic telangiectasia (HHT) pathophysiology involves mutation in:',['A. Coagulation factor genes','B. ENG (endoglin) or ACVRL1 genes affecting TGF-β signaling in endothelium','C. Platelet receptor genes','D. vWF gene'],'B'),
+  q('Pediatrics','The mechanism of action of palivizumab (Synagis) for RSV prophylaxis is:',['A. Live attenuated RSV vaccine','B. Monoclonal antibody against RSV F-protein preventing viral entry','C. Inactivated RSV antigen','D. Nucleoside analog antiviral'],'B'),
+  q('Pharmacology','Torsades de pointes is caused by drug-induced QT prolongation primarily through:',['A. Blocking sodium channels','B. Blocking hERG (IKr) potassium channels, prolonging repolarization','C. Activating calcium channels','D. Blocking slow calcium channels'],'B'),
+  q('Critical Care','Deresuscitation or "de-resuscitation" in ICU patients aims to:',['A. Restrict nutrition','B. Remove excess fluid accumulated during acute resuscitation to prevent fluid overload complications','C. Reduce sedation only','D. Wean vasopressors only'],'B'),
+  q('OB/Maternity','Uterine tachysystole is defined as:',['A. >2 contractions in 10 minutes','B. >5 contractions in 10 minutes averaged over 30 minutes','C. Contractions lasting >90 seconds','D. Contractions every 2 minutes'],'B'),
+  q('Anatomy & Physiology','Cytochrome P450 enzymes are primarily located in the:',['A. Plasma membrane','B. Smooth ER of liver hepatocytes','C. Mitochondria exclusively','D. Golgi apparatus'],'B'),
+  q('Med-Surg','Aortic regurgitation causes a widened pulse pressure due to:',['A. Increased SVR','B. Large stroke volume in systole and regurgitation causing low diastolic pressure','C. Decreased cardiac output','D. Mitral stenosis coexistence'],'B'),
+  q('Pediatrics','NF1 (neurofibromatosis type 1) is associated with mutation in:',['A. TP53 tumor suppressor','B. NF1 gene encoding neurofibromin (Ras-GAP tumor suppressor)','C. BRCA1','D. RB1 gene'],'B'),
+  q('Mental Health','Pharmacodynamic tolerance to benzodiazepines involves:',['A. Increased CYP3A4 metabolism','B. Down-regulation of GABA-A receptor subunits and receptor uncoupling','C. Increased plasma protein binding','D. Renal adaptation'],'B'),
+  q('Pharmacology','Mycophenolate mofetil prevents organ rejection by:',['A. Blocking IL-2 signaling','B. Inhibiting inosine monophosphate dehydrogenase (IMPDH), selectively blocking lymphocyte purine synthesis','C. Blocking calcineurin','D. Depleting T cells directly'],'B'),
+  q('Critical Care','Spontaneous breathing trial (SBT) failure criteria include:',['A. SpO2 95% and RR 18','B. RR >35, SpO2 <90%, agitation, diaphoresis, or accessory muscle use','C. Mild anxiety and RR 22','D. FiO2 <40% requirement'],'B'),
+  q('OB/Maternity','Maternal mirror syndrome (Ballantyne syndrome) is characterized by:',['A. Mother developing symptoms mirroring the fetus including edema and preeclampsia-like signs','B. Identical twin syndrome','C. Maternal anemia mirroring fetal anemia','D. Shared placental circulation'],'A'),
+  q('Anatomy & Physiology','The mechanism of Starling forces determines fluid movement across capillaries. Net filtration increases when:',['A. Colloid oncotic pressure increases','B. Capillary hydrostatic pressure increases or plasma oncotic pressure decreases','C. Interstitial oncotic pressure decreases','D. Lymphatic drainage increases'],'B'),
+  q('Med-Surg','Charcot\'s triad in ascending cholangitis consists of:',['A. Fever, jaundice, right upper quadrant pain','B. Fever, jaundice, right upper quadrant pain — Reynolds pentad adds hypotension and mental status change','C. Fever, nausea, left upper quadrant pain','D. Fever, rash, arthralgia'],'A'),
+  q('Pediatrics','Wiskott-Aldrich syndrome presents with the triad of:',['A. Hypocalcemia, heart defects, T-cell deficiency','B. Eczema, thrombocytopenia, and recurrent infections (X-linked WASp mutation)','C. Neutropenia, gingivitis, lymphadenopathy','D. Recurrent bacterial infections only with normal immunoglobulins'],'B'),
+  q('Pharmacology','Mechanism of amphotericin B antifungal action:',['A. Inhibiting ergosterol synthesis','B. Binding to ergosterol in fungal membrane, forming pores causing cell death','C. Inhibiting 1,3-beta-glucan synthesis','D. Blocking fungal RNA polymerase'],'B'),
+  q('Critical Care','Intracranial compliance decreases as ICP rises on the pressure-volume curve, meaning small volume additions cause:',['A. Small ICP increases at all points','B. Exponentially larger ICP increases once compensatory mechanisms are exhausted','C. Linear ICP increases throughout','D. ICP decreases after a peak'],'B'),
+  q('OB/Maternity','In autoimmune thrombocytopenic purpura (ITP) in pregnancy, fetal platelet count:',['A. Always reflects maternal platelet count','B. Is independent of maternal platelet count (antibodies can cross placenta causing fetal thrombocytopenia)','C. Is always normal regardless of maternal ITP','D. Cannot be assessed prenatally'],'B'),
+  q('Anatomy & Physiology','Connexins form gap junctions that allow direct communication of:',['A. Large proteins between cells','B. Small ions and molecules <1000 Da between adjacent cells','C. DNA transfer between cells','D. Large signaling molecules like insulin'],'B'),
+  q('Med-Surg','In diabetic ketoacidosis (DKA) management, insulin infusion should be started:',['A. Immediately before any fluids','B. After initial fluid resuscitation and when potassium is ≥3.5 mEq/L','C. After bicarbonate administration','D. Only when pH <7.0'],'B'),
+  q('Pediatrics','Congenital adrenal hyperplasia (CAH) most commonly due to 21-hydroxylase deficiency causes:',['A. Cortisol and androgen excess with normal aldosterone','B. Cortisol and aldosterone deficiency with androgen excess (virilization, salt-wasting)','C. Excess cortisol with androgen deficiency','D. Isolated mineralocorticoid deficiency'],'B'),
+  q('Mental Health','The concept of "expressed emotion" in schizophrenia research refers to:',['A. A therapy technique for emotional expression','B. The level of criticism, hostility, and emotional overinvolvement from family members predicting relapse','C. The patient\'s emotional affect during psychosis','D. Group therapy outcomes'],'B'),
+  q('Pharmacology','The antidote for beta-blocker overdose causing refractory bradycardia/hypotension is:',['A. Atropine alone','B. High-dose insulin euglycemic therapy (HIET) and lipid emulsion therapy (for lipophilic BB)','C. Calcium chloride only','D. Glucagon alone is sufficient in all cases'],'B'),
+  q('Critical Care','The SOFA score components include:',['A. Only creatinine, bilirubin, and platelets','B. Respiratory (PaO2/FiO2), coagulation (platelets), liver (bilirubin), cardiovascular (MAP/vasopressors), CNS (GCS), renal (creatinine/UO)','C. Temperature, WBC, HR, RR only','D. Troponin, BNP, and lactate'],'B'),
+  q('OB/Maternity','Second-line tocolysis after betamimetics includes:',['A. Aspirin','B. Magnesium sulfate, calcium channel blockers (nifedipine), or indomethacin <32 weeks','C. Progesterone only','D. Corticosteroids for tocolysis'],'B'),
+  q('Anatomy & Physiology','The P-R interval on ECG represents:',['A. Ventricular depolarization time','B. Atrioventricular conduction time (SA node through AV node and bundle of His)','C. Ventricular repolarization','D. Atrial repolarization'],'B'),
+  q('Med-Surg','Which vasculitis affects medium vessels and is associated with hepatitis B?',['A. GPA (granulomatosis with polyangiitis)','B. Polyarteritis nodosa (PAN)','C. Takayasu arteritis','D. Giant cell arteritis'],'B'),
+  q('Pediatrics','The "double bubble" sign on X-ray in a neonate indicates:',['A. Pneumoperitoneum','B. Duodenal atresia (two air-filled bubbles: stomach and proximal duodenum)','C. Jejunal atresia','D. Pyloric stenosis'],'B'),
+  q('Mental Health','Dialectical principles in DBT emphasize reconciling:',['A. Medication and psychotherapy','B. Acceptance and change (patient is doing their best AND needs to change)','C. Individual and group therapy','D. Cognitive and behavioral approaches'],'B'),
+  q('Pharmacology','Rituximab depletes B cells by targeting:',['A. CD20 antigen on B-cell surface','B. CD3 on T cells','C. IL-6 receptor','D. TNF-alpha'],'A'),
+  q('Critical Care','Abdominal compartment syndrome (ACS) is defined by intra-abdominal pressure >:',['A. 10 mmHg with organ dysfunction','B. 20 mmHg with new organ dysfunction','C. 15 mmHg with bladder pressure rise','D. 25 mmHg alone'],'B'),
+  q('OB/Maternity','In a patient with complete placenta previa at 32 weeks presenting with painless bright red vaginal bleeding:',['A. Proceed with immediate cesarean','B. Admit, IV access, cross-match, fetal monitoring, and antenatal corticosteroids if hemodynamically stable','C. Perform vaginal exam to assess cervix','D. Discharge with activity restriction'],'B'),
+  q('Anatomy & Physiology','Myoglobin vs. hemoglobin: myoglobin has a hyperbolic oxygen dissociation curve meaning:',['A. It releases oxygen more readily than Hgb','B. It has higher O2 affinity (lower P50) and stores O2 in muscle, releasing it only at very low PO2','C. It cooperatively binds O2','D. It is saturated at a PO2 of 40 mmHg'],'B'),
+  q('Med-Surg','Cauda equina syndrome requires:',['A. Conservative management with steroids','B. Emergent surgical decompression within hours to preserve bladder/bowel function','C. MRI only for diagnosis then planned surgery','D. Epidural steroid injection first'],'B'),
+  q('Pediatrics','Prader-Willi syndrome is caused by:',['A. Maternal duplication of 15q11-q13','B. Paternal deletion or maternal UPD of chromosome 15q11-q13','C. Trisomy 15','D. X-linked inheritance'],'B'),
+  q('Pharmacology','Direct Coombs test (DAT) detects:',['A. Free antibodies in serum against RBCs','B. Antibodies or complement already bound to the patient\'s RBCs','C. Antinuclear antibodies','D. Cold agglutinins in plasma'],'B'),
+  q('Critical Care','A RASS score of -3 indicates:',['A. Unarousable (no response)','B. Moderate sedation — movement/eye opening to voice but no contact','C. Light sedation — briefly awakens','D. Agitated'],'B'),
+  q('OB/Maternity','Magnesium sulfate for neuroprotection of premature infant is given when delivery is anticipated before:',['A. 28 weeks','B. 32 weeks gestation','C. 34 weeks','D. 36 weeks'],'B'),
+  q('Anatomy & Physiology','The sarcoplasmic reticulum releases Ca2+ in cardiac muscle via:',['A. IP3-mediated release only','B. Calcium-induced calcium release (CICR) triggered by L-type calcium channels','C. Direct neural stimulation','D. cAMP-mediated direct SR Ca2+ release'],'B'),
+  q('Mental Health','Capacity assessment in an acutely psychotic patient requires evaluating:',['A. Diagnosis alone determines incapacity','B. Ability to understand information, appreciate consequences, reason, and communicate a choice','C. IQ testing','D. Family agreement'],'B'),
+  q('Med-Surg','Superior mesenteric artery (SMA) syndrome causes compression of:',['A. Common bile duct','B. Third/fourth portion of duodenum between the aorta and SMA','C. Inferior vena cava','D. Splenic vein'],'B'),
+];
+
+// ─── JUMBO HARD SET ───
+const jumbo = [
+  ...hard1.slice(0,17),
+  ...hard2.slice(0,17),
+  ...hard3.slice(0,16),
+];
+
+const SETS = [
+  { id:1, title:'Foundations of Care', difficulty:'easy', color:'easy', questions: easy1 },
+  { id:2, title:'Nursing Essentials', difficulty:'easy', color:'easy', questions: easy2 },
+  { id:3, title:'Core Concepts', difficulty:'easy', color:'easy', questions: easy3 },
+  { id:4, title:'Clinical Reasoning', difficulty:'medium', color:'medium', questions: medium1 },
+  { id:5, title:'Advanced Practice I', difficulty:'medium', color:'medium', questions: medium2 },
+  { id:6, title:'Advanced Practice II', difficulty:'medium', color:'medium', questions: medium3 },
+  { id:7, title:'Critical Thinking I', difficulty:'hard', color:'hard', questions: hard1 },
+  { id:8, title:'Critical Thinking II', difficulty:'hard', color:'hard', questions: hard2 },
+  { id:9, title:'Expert Level', difficulty:'hard', color:'hard', questions: hard3 },
+  { id:10, title:'JUMBO HARD — Ultimate Challenge', difficulty:'jumbo', color:'jumbo', questions: jumbo },
+];
+
+// session progress stored in memory
+const sessionScores = {};
+
+// ══════════════════════════════
+//  HOME SCREEN RENDER
+// ══════════════════════════════
+function renderSets(filter) {
+  const grid = document.getElementById('setsGrid');
+  grid.innerHTML = '';
+
+  const filtered = filter === 'all' ? SETS : SETS.filter(s => s.difficulty === filter);
+
+  filtered.forEach(set => {
+    const score = sessionScores[set.id];
+    const pct = score ? Math.round((score.correct / score.total) * 100) : 0;
+    const done = score ? score.total === set.questions.length : false;
+
+    const card = document.createElement('div');
+    card.className = `set-card ${set.color}`;
+    card.innerHTML = `
+      <div class="set-header">
+        <div class="set-num">0${set.id}</div>
+        <div class="diff-badge ${set.color}">${set.difficulty === 'jumbo' ? '🔥 JUMBO HARD' : set.difficulty.charAt(0).toUpperCase()+set.difficulty.slice(1)}</div>
+      </div>
+      <div class="set-title">${set.title}</div>
+      <div class="set-meta">50 Questions · ${set.difficulty === 'jumbo' ? '75' : set.difficulty === 'hard' ? '60' : set.difficulty === 'medium' ? '45' : '30'} min</div>
+      <div class="set-footer">
+        <div style="font-size:12px;color:var(--muted)">${done ? `✅ Best: ${pct}%` : score ? `In progress: ${score.total} done` : '⬜ Not started'}</div>
+        <button class="start-btn" onclick="startSet(${set.id})">Start →</button>
+      </div>
+      <div class="progress-bar-mini"><div class="progress-fill-mini" style="width:${done ? pct : score ? Math.round((score.total/set.questions.length)*100) : 0}%"></div></div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function filterSets(type) {
+  document.querySelectorAll('.diff-tab').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+  renderSets(type);
+}
+
+// ══════════════════════════════
+//  QUIZ STATE
+// ══════════════════════════════
+let currentSet = null;
+let questions = [];
+let currentIdx = 0;
+let score = 0;
+let skipped = 0;
+let answered = 0;
+let timerInterval = null;
+let timeLeft = 0;
+let answered_flags = [];
+
+function startSet(setId) {
+  currentSet = SETS.find(s => s.id === setId);
+  questions = shuffle([...currentSet.questions]);
+  currentIdx = 0;
+  score = 0;
+  skipped = 0;
+  answered = 0;
+  answered_flags = Array(questions.length).fill(false);
+
+  const times = { easy: 30*60, medium: 45*60, hard: 60*60, jumbo: 75*60 };
+  timeLeft = times[currentSet.difficulty] || 1800;
+
+  showScreen('quiz');
+  document.getElementById('quizSetLabel').innerHTML = `Set ${currentSet.id} · <strong>${currentSet.title}</strong>`;
+  renderQuestion();
+  startTimer();
+}
+
+function shuffle(arr) {
+  for (let i = arr.length-1; i > 0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]] = [arr[j],arr[i]];
+  }
+  return arr;
+}
+
+function renderQuestion() {
+  const q = questions[currentIdx];
+  document.getElementById('qNumber').textContent = `Q ${currentIdx+1}`;
+  document.getElementById('qTopic').textContent = q.topic;
+  document.getElementById('questionText').textContent = q.text;
+  document.getElementById('progressLabel').textContent = `Question ${currentIdx+1} of ${questions.length}`;
+  const pct = Math.round(((currentIdx) / questions.length) * 100);
+  document.getElementById('progressPct').textContent = pct + '%';
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('scoreLive').textContent = score;
+  document.getElementById('nextBtn').disabled = true;
+
+  const grid = document.getElementById('optionsGrid');
+  grid.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<div class="option-letter">${letters[i]}</div><span>${opt}</span>`;
+    btn.onclick = () => selectAnswer(letters[i], q.answer, btn);
+    grid.appendChild(btn);
+  });
+}
+
+function selectAnswer(selected, correct, btn) {
+  if (answered_flags[currentIdx]) return;
+  answered_flags[currentIdx] = true;
+  answered++;
+
+  const allBtns = document.querySelectorAll('.option-btn');
+  allBtns.forEach(b => {
+    b.disabled = true;
+    const letter = b.querySelector('.option-letter').textContent;
+    if (letter === correct) b.classList.add('correct');
+  });
+
+  if (selected === correct) {
+    score++;
+    btn.classList.add('correct');
+  } else {
+    btn.classList.add('wrong');
+  }
+
+  document.getElementById('scoreLive').textContent = score;
+  document.getElementById('nextBtn').disabled = false;
+}
+
+function skipQuestion() {
+  if (!answered_flags[currentIdx]) {
+    answered_flags[currentIdx] = true;
+    skipped++;
+  }
+  nextQuestion();
+}
+
+function nextQuestion() {
+  if (currentIdx < questions.length - 1) {
+    currentIdx++;
+    renderQuestion();
+  } else {
+    endQuiz();
+  }
+}
+
+// ══════════════════════════════
+//  TIMER
+// ══════════════════════════════
+function startTimer() {
+  clearInterval(timerInterval);
+  updateTimerDisplay();
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    updateTimerDisplay();
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      endQuiz();
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const m = Math.floor(timeLeft / 60).toString().padStart(2,'0');
+  const s = (timeLeft % 60).toString().padStart(2,'0');
+  document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+  const box = document.getElementById('timerBox');
+  box.className = 'timer-box';
+  if (timeLeft < 60) box.classList.add('danger');
+  else if (timeLeft < 300) box.classList.add('warning');
+}
+
+// ══════════════════════════════
+//  RESULTS
+// ══════════════════════════════
+function endQuiz() {
+  clearInterval(timerInterval);
+  const total = questions.length;
+  const wrong = answered - score;
+  const pct = Math.round((score / total) * 100);
+
+  sessionScores[currentSet.id] = { correct: score, total, pct };
+
+  showScreen('results');
+  document.getElementById('scorePct').textContent = pct + '%';
+  document.getElementById('resCorrect').textContent = score;
+  document.getElementById('resWrong').textContent = wrong;
+  document.getElementById('resSkipped').textContent = skipped + (total - answered);
+
+  const circle = document.getElementById('scoreCircle');
+  circle.className = 'score-circle';
+  let emoji, title, sub;
+  if (pct >= 80) {
+    circle.classList.add('excellent');
+    emoji = '🏆'; title = 'Excellent Work!'; sub = 'You\'re ready for clinical practice!';
+  } else if (pct >= 60) {
+    circle.classList.add('good');
+    emoji = '💪'; title = 'Good Effort!'; sub = 'Keep reviewing and you\'ll master it.';
+  } else {
+    circle.classList.add('needs-work');
+    emoji = '📚'; title = 'Keep Studying!'; sub = 'Review these topics and try again.';
+  }
+  document.getElementById('resultsEmoji').textContent = emoji;
+  document.getElementById('resultsTitle').textContent = title;
+  document.getElementById('resultsSubtitle').textContent = sub;
+}
+
+function retrySet() { startSet(currentSet.id); }
+
+function goHome() {
+  clearInterval(timerInterval);
+  showScreen('home');
+  renderSets('all');
+  document.querySelectorAll('.diff-tab').forEach((t,i) => t.classList.toggle('active', i===0));
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// Init
+renderSets('all');
+</script>
+</body>
+</html>
